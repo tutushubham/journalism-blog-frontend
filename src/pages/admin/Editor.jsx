@@ -72,9 +72,9 @@ export default function Editor() {
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-3xl font-bold text-stone-900 dark:text-stone-50">{isNew ? 'New post' : 'Edit post'}</h1>
+        <h1 className="font-display text-3xl font-bold text-fg">{isNew ? 'New post' : 'Edit post'}</h1>
         <div className="flex gap-2">
-          <button type="button" disabled={saving} onClick={() => save(false)} className="rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-semibold disabled:opacity-60 dark:border-stone-700">
+          <button type="button" disabled={saving} onClick={() => save(false)} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold disabled:opacity-60">
             Save draft
           </button>
           <button type="button" disabled={saving} onClick={() => save(true)} className="rounded-xl bg-accent-500 px-4 py-2.5 text-sm font-semibold text-stone-950 hover:bg-accent-400 disabled:opacity-60">
@@ -112,7 +112,7 @@ export default function Editor() {
 
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <div role="tablist" className="flex gap-1 rounded-lg bg-stone-100 p-1 text-sm dark:bg-stone-800">
+          <div role="tablist" className="flex gap-1 rounded-lg bg-card p-1 text-sm">
             {['write', 'preview'].map((t) => (
               <button
                 key={t}
@@ -120,13 +120,13 @@ export default function Editor() {
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`rounded-md px-3 py-1 capitalize ${tab === t ? 'bg-white shadow-sm dark:bg-stone-900' : 'text-stone-500'}`}
+                className={`rounded-md px-3 py-1 capitalize ${tab === t ? 'bg-card shadow-sm' : 'text-muted'}`}
               >
                 {t}
               </button>
             ))}
           </div>
-          <span className="text-xs text-stone-500">Markdown · {readingMinutes(form.body)} min read</span>
+          <span className="text-xs text-muted">Markdown · {readingMinutes(form.body)} min read</span>
         </div>
         {tab === 'write' ? (
           <textarea
@@ -139,8 +139,8 @@ export default function Editor() {
             className={`${inputClass} font-mono text-sm leading-6`}
           />
         ) : (
-          <div className="min-h-[24rem] rounded-xl border border-stone-300 bg-white p-6 dark:border-stone-700 dark:bg-stone-900">
-            {form.body.trim() ? <div className="prose" dangerouslySetInnerHTML={{ __html: preview }} /> : <p className="text-stone-500">Nothing to preview yet.</p>}
+          <div className="min-h-[24rem] rounded-xl border border-line bg-card p-6">
+            {form.body.trim() ? <div className="prose" dangerouslySetInnerHTML={{ __html: preview }} /> : <p className="text-muted">Nothing to preview yet.</p>}
           </div>
         )}
       </div>

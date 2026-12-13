@@ -39,10 +39,10 @@ export default function Login() {
 
   return (
     <div className="mx-auto max-w-sm">
-      <h1 className="font-display text-3xl font-bold text-stone-900 dark:text-stone-50">Owner login</h1>
-      <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">This is only for writing and editing posts.</p>
+      <h1 className="font-display text-3xl font-bold text-fg">Owner login</h1>
+      <p className="mt-2 text-sm text-muted">This is only for writing and editing posts.</p>
       {setupNeeded && (
-        <p className="mt-4 rounded-lg bg-accent-500/10 px-3 py-2 text-sm text-stone-700 dark:text-stone-300">
+        <p className="mt-4 rounded-lg bg-accent-500/10 px-3 py-2 text-sm text-fg">
           No owner account yet.{' '}
           <Link to="/admin/setup" className="font-medium text-accent-600 hover:underline dark:text-accent-400">
             Set it up

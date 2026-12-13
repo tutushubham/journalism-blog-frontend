@@ -6,6 +6,9 @@ import Spinner from '../components/Spinner.jsx';
 import { api } from '../lib/api.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 
+// Matches the page size on the server, so numbering carries on across pages.
+const POSTS_PER_PAGE = 9;
+
 export default function Blog() {
   const { tag } = useParams();
   const [params, setParams] = useSearchParams();
@@ -32,9 +35,9 @@ export default function Blog() {
 
   return (
     <>
-      <PageHeader eyebrow="Blog" title={tag ? `Posts tagged #${tag}` : 'Writing'}>
+      <PageHeader eyebrow="Blog" index="03" title={tag ? `#${tag}` : 'Writing'}>
         {tag ? (
-          <Link to="/blog" className="text-base font-medium text-accent-600 hover:underline dark:text-accent-400">
+          <Link to="/blog" className="link-line text-base text-fg">
             ← All posts
           </Link>
         ) : (
@@ -45,7 +48,7 @@ export default function Blog() {
       {state.status === 'loading' && <Spinner />}
 
       {state.status === 'error' && (
-        <p className="rounded-xl border border-stone-200 p-5 text-stone-600 dark:border-stone-800 dark:text-stone-400">
+        <p className="rounded-3xl border border-line p-6 text-muted">
           {state.code === 503 ? 'The blog is being set up. Posts will show here soon.' : state.message}
         </p>
       )}
@@ -58,9 +61,9 @@ export default function Blog() {
                 <li key={t.tag}>
                   <Link
                     to={`/blog/tag/${encodeURIComponent(t.tag)}`}
-                    className="inline-block rounded-full border border-stone-300 px-3 py-1 text-sm text-stone-700 hover:border-accent-500 hover:text-accent-600 dark:border-stone-700 dark:text-stone-300 dark:hover:text-accent-400"
+                    className="inline-block rounded-full border border-line px-4 py-1.5 font-mono text-xs text-muted transition-colors hover:border-signal hover:text-fg"
                   >
-                    #{t.tag} <span className="text-stone-400">{t.count}</span>
+                    #{t.tag} <span className="text-signal">{t.count}</span>
                   </Link>
                 </li>
               ))}
@@ -68,15 +71,16 @@ export default function Blog() {
           )}
 
           {state.posts.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-stone-300 p-8 text-center text-stone-500 dark:border-stone-700">
-              {tag ? 'No posts with this tag yet.' : 'No posts yet. The first one is on its way.'}
-            </p>
-          ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {state.posts.map((p) => (
-                <PostCard key={p.id} post={p} />
-              ))}
+            <div className="border-y border-line py-16 text-center">
+              <p className="font-serif text-4xl italic">{tag ? 'Nothing with this tag yet.' : 'The first post is on its way.'}</p>
+              <p className="label mt-4">Check back soon</p>
             </div>
+          ) : (
+            <ul>
+              {state.posts.map((p, i) => (
+                <PostCard key={p.id} post={p} index={(state.page - 1) * POSTS_PER_PAGE + i} />
+              ))}
+            </ul>
           )}
 
           {state.pages > 1 && (
@@ -85,18 +89,18 @@ export default function Blog() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => goTo(page - 1)}
-                className="rounded-lg border border-stone-300 px-4 py-2 text-sm disabled:opacity-40 dark:border-stone-700"
+                className="rounded-full border border-line px-5 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors hover:border-signal disabled:opacity-30"
               >
                 Newer
               </button>
-              <span className="text-sm text-stone-500">
+              <span className="label">
                 Page {state.page} of {state.pages}
               </span>
               <button
                 type="button"
                 disabled={page >= state.pages}
                 onClick={() => goTo(page + 1)}
-                className="rounded-lg border border-stone-300 px-4 py-2 text-sm disabled:opacity-40 dark:border-stone-700"
+                className="rounded-full border border-line px-5 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors hover:border-signal disabled:opacity-30"
               >
                 Older
               </button>

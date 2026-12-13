@@ -5,32 +5,33 @@ export function formatDate(value) {
   return value ? format(new Date(value), 'd MMM yyyy') : '';
 }
 
-export default function PostCard({ post }) {
+// One post as a row in the editorial list: number, date, title and tags.
+export default function PostCard({ post, index }) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:-translate-y-0.5 hover:shadow-lg dark:border-stone-800 dark:bg-stone-900">
-      {post.coverUrl && (
-        <img src={post.coverUrl} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
-      )}
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <time dateTime={post.publishedAt} className="text-xs font-medium uppercase tracking-wide text-stone-500">
+    <li className="border-t border-line last:border-b">
+      <Link
+        to={`/blog/${post.slug}`}
+        data-cursor="Read"
+        className="group grid gap-3 py-6 sm:grid-cols-[4rem_8rem_1fr_auto] sm:items-baseline sm:gap-6 sm:py-8"
+      >
+        <span className="hidden font-mono text-xs text-muted sm:block">{String(index + 1).padStart(2, '0')}</span>
+        <time dateTime={post.publishedAt} className="label">
           {formatDate(post.publishedAt)}
         </time>
-        <h3 className="font-display text-lg font-semibold leading-snug text-stone-900 dark:text-stone-50">
-          <Link to={`/blog/${post.slug}`} className="after:absolute after:inset-0 focus:outline-none">
-            <span className="relative">{post.title}</span>
-          </Link>
-        </h3>
-        {post.excerpt && <p className="line-clamp-3 text-sm text-stone-600 dark:text-stone-400">{post.excerpt}</p>}
-        {post.tags?.length > 0 && (
-          <ul className="mt-auto flex flex-wrap gap-2 pt-2">
-            {post.tags.slice(0, 4).map((t) => (
-              <li key={t} className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs text-stone-600 dark:bg-stone-800 dark:text-stone-300">
-                #{t}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </article>
+        <span>
+          <span className="block font-display text-[clamp(1.6rem,3.6vw,3rem)] leading-[1] font-bold tracking-[-0.03em] transition-colors duration-300 group-hover:text-signal">
+            {post.title}
+          </span>
+          {post.excerpt && <span className="mt-3 line-clamp-2 block max-w-2xl text-muted">{post.excerpt}</span>}
+        </span>
+        <span className="flex flex-wrap gap-2 sm:justify-end">
+          {post.tags?.slice(0, 3).map((t) => (
+            <span key={t} className="rounded-full border border-line px-2.5 py-0.5 font-mono text-[0.65rem] text-muted">
+              #{t}
+            </span>
+          ))}
+        </span>
+      </Link>
+    </li>
   );
 }

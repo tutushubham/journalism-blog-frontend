@@ -1,74 +1,50 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { featuredRepos, site } from '../config/site.js';
+import { loadRepos, prettyName, sortRepos } from '../lib/github.js';
+import { ease } from '../lib/motion.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 
-const CACHE_KEY = 'site.repos';
-const CACHE_MS = 60 * 60 * 1000;
-
-function prettyName(name) {
-  return name.replace(/[-_]+/g, ' ');
-}
-
-function sortRepos(repos) {
-  const rank = (r) => {
-    const i = featuredRepos.findIndex((f) => f.toLowerCase() === r.name.toLowerCase());
-    return i === -1 ? Infinity : i;
-  };
-  return [...repos].sort((a, b) => rank(a) - rank(b) || new Date(b.pushed_at) - new Date(a.pushed_at));
-}
-
-// GitHub allows 60 requests an hour without a key, so the list is kept for an hour in the browser.
-async function loadRepos(signal) {
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-    if (cached && Date.now() - cached.at < CACHE_MS) return cached.repos;
-  } catch {
-    /* ignore a broken cache */
-  }
-  const res = await fetch(`https://api.github.com/users/${site.github}/repos?per_page=100&sort=pushed`, { signal });
-  if (!res.ok) throw new Error(res.status === 403 ? 'GitHub is limiting requests right now.' : 'GitHub did not answer.');
-  const repos = (await res.json())
-    .filter((r) => !r.fork && !r.archived && r.name.toLowerCase() !== `${site.github}.github.io`)
-    .map(({ id, name, description, html_url, homepage, language, stargazers_count, pushed_at, topics }) => ({
-      id, name, description, html_url, homepage, language, stargazers_count, pushed_at, topics,
-    }));
-  sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), repos }));
-  return repos;
-}
-
-function RepoCard({ repo, featured }) {
+function RepoCard({ repo, featured, i }) {
   return (
-    <li className="flex flex-col rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-display text-lg font-semibold capitalize text-stone-900 dark:text-stone-50">{prettyName(repo.name)}</h3>
-        {featured && (
-          <span className="shrink-0 rounded-full bg-accent-500/15 px-2.5 py-0.5 text-xs font-medium text-accent-600 dark:text-accent-400">
-            Featured
-          </span>
-        )}
+    <motion.li
+      layout
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.6, ease, delay: Math.min(i, 8) * 0.04 }}
+      className="group flex flex-col rounded-3xl border border-line bg-card p-6 transition-colors duration-500 hover:border-signal"
+    >
+      <div className="flex items-start justify-between gap-3 font-mono text-xs text-muted">
+        <span>{String(i + 1).padStart(2, '0')}</span>
+        {featured && <span className="rounded-full bg-signal px-2.5 py-0.5 text-[#0e0e0c]">Featured</span>}
       </div>
-      <p className="mt-2 flex-1 text-sm text-stone-600 dark:text-stone-400">{repo.description || 'No description yet.'}</p>
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        {repo.language && <span className="text-stone-500">{repo.language}</span>}
-        {repo.stargazers_count > 0 && <span className="text-stone-500">★ {repo.stargazers_count}</span>}
-        <a href={repo.html_url} target="_blank" rel="noopener noreferrer" className="font-medium text-accent-600 hover:underline dark:text-accent-400">
-          Code ↗
-        </a>
-        {repo.homepage && /^https?:\/\//.test(repo.homepage) && (
-          <a href={repo.homepage} target="_blank" rel="noopener noreferrer" className="font-medium text-accent-600 hover:underline dark:text-accent-400">
-            Live ↗
+      <h2 className="mt-8 font-display text-3xl leading-[0.95] font-bold tracking-[-0.03em] capitalize">{prettyName(repo.name)}</h2>
+      <p className="mt-3 flex-1 text-sm text-muted">{repo.description || 'No description yet.'}</p>
+      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 text-sm">
+        {repo.language && <span className="label">{repo.language}</span>}
+        {repo.stargazers_count > 0 && <span className="label">★ {repo.stargazers_count}</span>}
+        <span className="ml-auto flex gap-4">
+          <a href={repo.html_url} target="_blank" rel="noopener noreferrer" data-cursor="Code" className="link-line font-medium">
+            Code ↗
           </a>
-        )}
+          {repo.homepage && /^https?:\/\//.test(repo.homepage) && (
+            <a href={repo.homepage} target="_blank" rel="noopener noreferrer" data-cursor="Live" className="link-line font-medium text-signal">
+              Live ↗
+            </a>
+          )}
+        </span>
       </div>
-    </li>
+    </motion.li>
   );
 }
 
 export default function Projects() {
   useDocumentTitle('Projects');
   const [state, setState] = useState({ status: 'loading', repos: [], error: '' });
+  const [lang, setLang] = useState('All');
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -81,29 +57,54 @@ export default function Projects() {
   }, []);
 
   const featuredSet = new Set(featuredRepos.map((f) => f.toLowerCase()));
+  const languages = useMemo(() => {
+    const counts = new Map();
+    state.repos.forEach((r) => r.language && counts.set(r.language, (counts.get(r.language) || 0) + 1));
+    return ['All', ...[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([l]) => l)];
+  }, [state.repos]);
+  const shown = lang === 'All' ? state.repos : state.repos.filter((r) => r.language === lang);
 
   return (
     <>
-      <PageHeader eyebrow="Projects" title="Things I've built">
+      <PageHeader eyebrow="Projects" index="02" title="Things I've built">
         Apps, games and experiments. This list comes straight from my GitHub, so it&apos;s always current.
       </PageHeader>
 
       {state.status === 'loading' && <Spinner />}
       {state.status === 'error' && (
-        <p className="rounded-xl border border-stone-200 p-5 text-stone-600 dark:border-stone-800 dark:text-stone-400">
+        <p className="rounded-3xl border border-line p-6 text-muted">
           {state.error} You can see everything on{' '}
-          <a href={`https://github.com/${site.github}`} className="font-medium text-accent-600 hover:underline dark:text-accent-400">
+          <a href={`https://github.com/${site.github}`} className="link-line text-fg">
             GitHub
           </a>
           .
         </p>
       )}
       {state.status === 'ready' && (
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {state.repos.map((r) => (
-            <RepoCard key={r.id} repo={r} featured={featuredSet.has(r.name.toLowerCase())} />
-          ))}
-        </ul>
+        <>
+          <div role="group" aria-label="Filter by language" className="mb-8 flex flex-wrap gap-2">
+            {languages.map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={lang === l}
+                onClick={() => setLang(l)}
+                className={`rounded-full border px-4 py-1.5 font-mono text-xs transition-colors ${
+                  lang === l ? 'border-fg bg-fg text-bg' : 'border-line text-muted hover:text-fg'
+                }`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+          <motion.ul layout className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence mode="popLayout">
+              {shown.map((r, i) => (
+                <RepoCard key={r.id} repo={r} i={i} featured={featuredSet.has(r.name.toLowerCase())} />
+              ))}
+            </AnimatePresence>
+          </motion.ul>
+        </>
       )}
     </>
   );

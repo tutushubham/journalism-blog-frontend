@@ -4,12 +4,14 @@ import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Spinner from './components/Spinner.jsx';
 import Home from './pages/Home.jsx';
-import About from './pages/About.jsx';
-import Projects from './pages/Projects.jsx';
-import Blog from './pages/Blog.jsx';
-import Post from './pages/Post.jsx';
-import Life from './pages/Life.jsx';
-import NotFound from './pages/NotFound.jsx';
+
+// Every page but the home page loads on first visit to it, so phones download less up front.
+const About = lazy(() => import('./pages/About.jsx'));
+const Projects = lazy(() => import('./pages/Projects.jsx'));
+const Blog = lazy(() => import('./pages/Blog.jsx'));
+const Post = lazy(() => import('./pages/Post.jsx'));
+const Life = lazy(() => import('./pages/Life.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 // The writing tools are only for the owner, so they load separately and keep the public pages light.
 const Login = lazy(() => import('./pages/admin/Login.jsx'));

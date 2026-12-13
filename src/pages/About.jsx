@@ -1,99 +1,117 @@
 import PageHeader from '../components/PageHeader.jsx';
+import CountUp from '../components/motion/CountUp.jsx';
+import Marquee from '../components/motion/Marquee.jsx';
+import Reveal from '../components/motion/Reveal.jsx';
 import { about, site } from '../config/site.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 
-function Block({ title, children }) {
+function Block({ index, title, children }) {
   return (
-    <section className="border-t border-stone-200 py-8 sm:grid sm:grid-cols-[12rem_1fr] sm:gap-8 dark:border-stone-800">
-      <h2 className="font-display mb-3 text-lg font-semibold text-stone-900 sm:mb-0 dark:text-stone-50">{title}</h2>
-      <div>{children}</div>
+    <section className="grid gap-6 border-t border-line py-12 md:grid-cols-12 md:py-16">
+      <Reveal className="md:col-span-4">
+        <p className="label">
+          <span className="text-signal">({index})</span> {title}
+        </p>
+      </Reveal>
+      <div className="md:col-span-8">{children}</div>
     </section>
   );
 }
 
 export default function About() {
   useDocumentTitle('About');
+  const firstYear = 2018;
   return (
     <>
-      <PageHeader eyebrow="About" title={`I'm ${site.nickname}.`}>
+      <PageHeader eyebrow="About" index="01" title={`I'm ${site.nickname}.`}>
         {site.intro}
       </PageHeader>
 
-      <Block title="Work">
-        <ol className="space-y-6">
-          {about.work.map((job) => (
-            <li key={job.place}>
-              <p className="font-medium text-stone-900 dark:text-stone-100">
-                {job.place} <span className="font-normal text-stone-500">· {job.years}</span>
-              </p>
-              <ul className="mt-1 space-y-0.5">
+      <Reveal className="mb-20 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+        {[
+          { to: new Date().getFullYear() - firstYear, suffix: '+', text: 'years building Android apps' },
+          { to: 85, suffix: '%', text: 'less build time at MakeMyTrip' },
+          { to: about.work.length, suffix: '', text: "companies I've built Android apps for" },
+          { to: about.community.length, suffix: '', text: 'student and community roles' },
+        ].map((s) => (
+          <div key={s.text} className="border-t border-fg pt-4">
+            <CountUp to={s.to} suffix={s.suffix} className="font-display text-6xl font-extrabold tracking-tighter sm:text-7xl" />
+            <p className="mt-2 text-sm text-muted">{s.text}</p>
+          </div>
+        ))}
+      </Reveal>
+
+      <Block index="A" title="Work">
+        <ol>
+          {about.work.map((job, i) => (
+            <Reveal as="li" key={job.place} delay={i * 0.04} className="border-b border-line py-6 first:pt-0 last:border-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h2 className="font-display text-[clamp(1.8rem,4vw,3rem)] leading-none font-bold tracking-[-0.03em]">{job.place}</h2>
+                <span className="label">{job.years}</span>
+              </div>
+              <ul className="mt-3 space-y-0.5">
                 {job.roles.map((r) => (
-                  <li key={r.title} className="text-stone-600 dark:text-stone-400">
+                  <li key={r.title} className="font-serif text-xl italic text-muted">
                     {r.title}
-                    {r.years && <span className="text-stone-500"> · {r.years}</span>}
+                    {r.years && <span className="font-mono text-xs not-italic"> · {r.years}</span>}
                   </li>
                 ))}
               </ul>
               {job.highlights && (
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-stone-600 dark:text-stone-400">
+                <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                   {job.highlights.map((h) => (
-                    <li key={h}>{h}</li>
+                    <li key={h} className="rounded-2xl border border-line bg-card p-4 text-sm">
+                      {h}
+                    </li>
                   ))}
                 </ul>
               )}
-            </li>
+            </Reveal>
           ))}
         </ol>
       </Block>
 
-      <Block title="Education">
-        <ul className="space-y-3">
+      <Block index="B" title="Education">
+        <ul className="space-y-6">
           {about.education.map((e) => (
-            <li key={e.title}>
-              <p className="font-medium text-stone-900 dark:text-stone-100">{e.title}</p>
-              <p className="text-stone-600 dark:text-stone-400">
-                {e.detail}
-                {e.years && <span className="text-stone-500"> · {e.years}</span>}
+            <Reveal as="li" key={e.title}>
+              <p className="font-display text-2xl font-bold tracking-tight">{e.title}</p>
+              <p className="mt-1 text-muted">
+                {e.detail} <span className="label">· {e.years}</span>
               </p>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </Block>
 
-      <Block title="Community">
-        <ul className="space-y-3">
+      <Block index="C" title="Community">
+        <ul className="space-y-6">
           {about.community.map((c) => (
-            <li key={`${c.title}-${c.place}`}>
-              <p className="font-medium text-stone-900 dark:text-stone-100">{c.title}</p>
-              <p className="text-stone-600 dark:text-stone-400">
-                {c.place} <span className="text-stone-500">· {c.years}</span>
+            <Reveal as="li" key={`${c.title}-${c.place}`}>
+              <p className="font-display text-2xl font-bold tracking-tight">{c.title}</p>
+              <p className="mt-1 text-muted">
+                {c.place} <span className="label">· {c.years}</span>
               </p>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </Block>
 
-      <Block title="Skills">
-        <ul className="flex flex-wrap gap-2">
+      <section aria-label="Skills" className="-mx-5 border-y border-line py-6 sm:-mx-8">
+        <Marquee speed={2} className="font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
           {about.skills.map((s) => (
-            <li key={s} className="rounded-full bg-stone-100 px-3 py-1 text-sm text-stone-700 dark:bg-stone-800 dark:text-stone-300">
-              {s}
-            </li>
+            <span key={s} className="flex items-center">
+              <span className="px-6">{s}</span>
+              <span aria-hidden="true" className="text-signal">✺</span>
+            </span>
+          ))}
+        </Marquee>
+        <ul className="sr-only">
+          {about.skills.map((s) => (
+            <li key={s}>{s}</li>
           ))}
         </ul>
-      </Block>
-
-      <Block title="Say hello">
-        <ul className="flex flex-wrap gap-x-5 gap-y-2">
-          {site.socials.map((s) => (
-            <li key={s.label}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer" className="font-medium text-accent-600 hover:underline dark:text-accent-400">
-                {s.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </Block>
+      </section>
     </>
   );
 }

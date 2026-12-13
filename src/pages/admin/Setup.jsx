@@ -45,9 +45,9 @@ export default function Setup() {
 
   return (
     <div className="mx-auto max-w-sm">
-      <h1 className="font-display text-3xl font-bold text-stone-900 dark:text-stone-50">Set up the owner account</h1>
+      <h1 className="font-display text-3xl font-bold text-fg">Set up the owner account</h1>
       {blocked ? (
-        <p className="mt-4 text-stone-600 dark:text-stone-400">
+        <p className="mt-4 text-muted">
           {blocked}{' '}
           <Link to="/admin/login" className="font-medium text-accent-600 hover:underline dark:text-accent-400">
             Go to login
@@ -56,7 +56,7 @@ export default function Setup() {
         </p>
       ) : (
         <>
-          <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">
+          <p className="mt-2 text-sm text-muted">
             This works once, and only with the email set as OWNER_EMAIL.
           </p>
           <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
