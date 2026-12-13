@@ -1,5 +1,5 @@
 // Everything personal about the site lives here, so you can edit it in one place.
-// Only facts you've shared publicly are filled in. Lines marked TODO are yours to write.
+// Only facts you've shared publicly are filled in.
 
 export const site = {
   brand: 'tutushubham',
