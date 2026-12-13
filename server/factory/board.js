@@ -24,7 +24,7 @@ const CARD = `query Card($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) { issue(number: $number) {
     number title url body state repository { nameWithOwner }
     comments(last: 50) { nodes { author { login } body createdAt } }
-    projectItems(first: 10) { nodes { project { number } ${FIELDS} } }
+    projectItems(first: 10) { nodes { board: project { number } ${FIELDS} } }
   } }
 }`;
 
@@ -146,7 +146,7 @@ export async function loadCard(graphql, config, repo, number) {
   const [owner, name] = repo.split('/');
   const data = await graphql(CARD, { owner, name, number });
   const issue = data?.repository?.issue;
-  const item = issue?.projectItems.nodes.find((n) => n.project.number === config.number);
+  const item = issue?.projectItems.nodes.find((n) => n.board.number === config.number);
   if (!item) throw missing;
   const values = fields(item);
   return {

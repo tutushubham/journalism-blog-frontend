@@ -113,7 +113,7 @@ test('a card is shown only from a listed repository and the board', async (t) =>
     number: 1, title: 'Card 1', url: 'u', body: 'text', state: 'OPEN',
     repository: { nameWithOwner: 'me/app' },
     comments: { nodes: [{ author: { login: 'me' }, body: 'hi', createdAt: 'x' }] },
-    projectItems: { nodes: [{ project: { number: 2 }, status: { name: 'Ready' } }] },
+    projectItems: { nodes: [{ board: { number: 2 }, status: { name: 'Ready' } }] },
   };
   const ok = await app(t, { graphql: fakeGraphql([[]], card) });
   const shown = await ok('/api/admin/factory/cards/me/app/1');
@@ -122,7 +122,7 @@ test('a card is shown only from a listed repository and the board', async (t) =>
   assert.equal(shown.body.card.comments[0].body, 'hi');
   assert.equal((await ok('/api/admin/factory/cards/me/other/1')).status, 404);
 
-  const offBoard = { ...card, projectItems: { nodes: [{ project: { number: 9 } }] } };
+  const offBoard = { ...card, projectItems: { nodes: [{ board: { number: 9 } }] } };
   const call = await app(t, { graphql: fakeGraphql([[]], offBoard) });
   assert.equal((await call('/api/admin/factory/cards/me/app/1')).status, 404);
 });
