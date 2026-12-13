@@ -2,12 +2,13 @@ import express from 'express';
 import { query, isDatabaseConfigured } from './db.js';
 import { HttpError, validatePostInput } from './validate.js';
 import { createLimiter } from './limiter.js';
+import { factoryRouter } from './factory/routes.js';
 import {
   createOwner,
   login as checkLogin,
   optionalAuth,
   publicUser,
-  requireAuth,
+  requireAuth as checkAuth,
   setupNeeded,
   signToken,
 } from './auth.js';
@@ -48,7 +49,12 @@ async function uniqueSlug(base, excludeId = null) {
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 // The options replace the database and GitHub in tests.
-export function createApp({ login = checkLogin, attempts = createLimiter() } = {}) {
+export function createApp({
+  login = checkLogin,
+  attempts = createLimiter(),
+  requireAuth = checkAuth,
+  factory,
+} = {}) {
   const app = express();
   app.disable('x-powered-by');
   const api = express.Router();
@@ -200,6 +206,8 @@ export function createApp({ login = checkLogin, attempts = createLimiter() } = {
     if (!rowCount) throw new HttpError(404, 'Post not found.');
     res.status(204).end();
   }));
+
+  admin.use('/factory', factoryRouter(factory));
 
   api.use('/admin', admin);
 
