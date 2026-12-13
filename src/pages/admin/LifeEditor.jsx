@@ -44,7 +44,7 @@ function ItemForm({ initial, onSave, onCancel, saving }) {
       {text('place', 'Place')}
       {text('stat', 'Distance or height')}
       {text('result', 'Result or tag')}
-      {text('link', 'Link (https://)', 'url')}
+      {text('link', 'Link (https://). For food, an Instagram post or profile link shows the photos.', 'url')}
       {text('imageUrl', 'Photo URL (https://)', 'url')}
       <div className="sm:col-span-2">
         <Field label="Note" id={`note-${id}`}>

@@ -3,6 +3,9 @@ import PageHeader from '../components/PageHeader.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
 import Spotlight from '../components/ui/Spotlight.jsx';
 import Countdown from '../components/life/Countdown.jsx';
+import VideoReel from '../components/life/VideoReel.jsx';
+import { InstaPost, InstaProfile, instagramEmbed } from '../components/life/InstaFrame.jsx';
+import { site } from '../config/site.js';
 import { formatDate, isUpcoming, loadLife, SECTION_TITLES } from '../lib/life.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 
@@ -188,12 +191,52 @@ function Simple({ items }) {
   );
 }
 
+function Food({ items }) {
+  const withEmbed = items.map((x) => ({ x, e: instagramEmbed(x.link) }));
+  const profiles = withEmbed.filter((w) => w.e?.kind === 'profile');
+  const posts = withEmbed.filter((w) => w.e?.kind === 'post');
+  const rest = withEmbed.filter((w) => !w.e).map((w) => w.x);
+  return (
+    <div className="flex flex-col gap-12">
+      {profiles.map(({ x, e }) => (
+        <Reveal key={x.id ?? x.title} className="mx-auto w-full max-w-4xl">
+          <InstaProfile handle={e.handle} src={e.src} />
+          {x.note && <p className="mt-4 text-center font-serif text-xl italic text-muted">{x.note}</p>}
+        </Reveal>
+      ))}
+      {posts.length > 0 && (
+        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {posts.map(({ x, e }, i) => (
+            <Reveal as="li" key={x.id ?? x.link} delay={i * 0.06}>
+              <InstaPost src={e.src} title={x.title} />
+            </Reveal>
+          ))}
+        </ul>
+      )}
+      {rest.length > 0 && <Simple items={rest} />}
+    </div>
+  );
+}
+
+const CHANNEL_LINK = /youtube\.com\/(?:user|channel|c)\/|youtube\.com\/@/;
+
+function Videos({ items }) {
+  const channel = items.find((x) => CHANNEL_LINK.test(x.link || ''))?.link || site.socials.find((s) => s.label === 'YouTube')?.href;
+  const rest = items.filter((x) => !CHANNEL_LINK.test(x.link || ''));
+  return (
+    <div className="flex flex-col gap-12">
+      <VideoReel channelUrl={channel || 'https://www.youtube.com/user/tutushubham'} />
+      {rest.length > 0 && <Simple items={rest} />}
+    </div>
+  );
+}
+
 const INTROS = {
   running: 'Training for two races this season. The clocks run live.',
   treks: 'High trails in the Himalaya, filmed on the way up.',
   music: 'Strings, mostly.',
   food: 'Plates worth a photo.',
-  videos: 'Where the long cuts live.',
+  videos: 'Guitar covers, gigs and trail shorts, straight from my channel.',
 };
 
 export default function Life() {
@@ -212,7 +255,7 @@ export default function Life() {
     Object.values(map).forEach((list) => list.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0)));
     return map;
   }, [items]);
-  const chapters = ORDER.filter((s) => bySection[s].length > 0);
+  const chapters = ORDER.filter((s) => s === 'videos' || bySection[s].length > 0);
 
   return (
     <>
@@ -238,7 +281,9 @@ export default function Life() {
             <Chapter key={s} id={s} n={String(i + 1).padStart(2, '0')} title={SECTION_TITLES[s]} intro={INTROS[s]}>
               {s === 'running' && <Running items={bySection.running} />}
               {s === 'treks' && <Treks items={bySection.treks} />}
-              {!['running', 'treks'].includes(s) && <Simple items={bySection[s]} />}
+              {s === 'food' && <Food items={bySection.food} />}
+              {s === 'videos' && <Videos items={bySection.videos} />}
+              {s === 'music' && <Simple items={bySection.music} />}
             </Chapter>
           ))}
         </>
