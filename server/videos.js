@@ -31,7 +31,8 @@ export function cleanTitle(raw) {
   const parts = raw
     .split('|')
     .map((p) => p.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/\s+/g, ' ').trim())
-    .filter((p) => p && !/^aquarius$/i.test(p) && !/^iiit( gwalior)?$/i.test(p));
+    .map((p) => p.replace(/\s*\baquarius(?:\s+iiit)?\s*$/i, '').trim())
+    .filter((p) => p && !/^iiit( gwalior)?$/i.test(p));
   return parts.join(' · ') || raw.trim();
 }
 

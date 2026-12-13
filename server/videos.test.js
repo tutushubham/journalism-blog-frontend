@@ -16,6 +16,7 @@ const FEED = `<feed><title>Aquarius</title>
 test('cleanTitle drops channel tags and hashtags', () => {
   assert.equal(cleanTitle('Celestia 2023 | Gajpal S G | Aquarius | IIIT Gwalior'), 'Celestia 2023 · Gajpal S G');
   assert.equal(cleanTitle('Pasoori &amp; more #cover'), 'Pasoori &amp; more');
+  assert.equal(cleanTitle('In The End - Linkin Park | Neon Air Drumming | Cover | Aquarius IIIT'), 'In The End - Linkin Park · Neon Air Drumming · Cover');
 });
 
 test('parseFeed reads videos and spots shorts', () => {

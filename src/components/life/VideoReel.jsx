@@ -91,9 +91,9 @@ function Shorts({ videos }) {
   return (
     <div className="mt-14">
       <p className="label mb-5">
-        <span className="text-signal">Shorts</span> · filmed on the trail
+        <span className="text-signal">Shorts</span> · quick cuts
       </p>
-      <ul className="no-scrollbar -mx-2 flex snap-x gap-5 overflow-x-auto px-2 pb-4">
+      <ul className="no-scrollbar -mx-2 flex snap-x gap-5 overflow-x-auto px-2 pb-10">
         {videos.map((v, i) => (
           <li key={v.id} className={`w-44 shrink-0 snap-start sm:w-52 ${i % 2 ? 'sm:translate-y-6' : ''}`}>
             <div className="panel relative aspect-[9/16] overflow-hidden rounded-[2rem] bg-fg">

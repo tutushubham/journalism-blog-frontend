@@ -40,7 +40,7 @@ export function InstaProfile({ handle, src, title }) {
         Live from @{handle}
       </span>
       <div ref={ref} className="panel overflow-hidden rounded-3xl bg-white">
-        <iframe src={src} title={title || `Latest posts from @${handle} on Instagram`} loading="lazy" style={{ height: h }} className="block w-full" />
+        <iframe src={src} title={title || `Latest posts from @${handle} on Instagram`} loading="lazy" scrolling="no" style={{ height: h }} className="block w-full" />
       </div>
     </figure>
   );
