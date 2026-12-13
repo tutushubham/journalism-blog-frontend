@@ -1,9 +1,10 @@
 import express from 'express';
 import { query, isDatabaseConfigured } from './db.js';
 import { HttpError, validatePostInput } from './validate.js';
+import { createLimiter } from './limiter.js';
 import {
   createOwner,
-  login,
+  login as checkLogin,
   optionalAuth,
   publicUser,
   requireAuth,
@@ -46,7 +47,8 @@ async function uniqueSlug(base, excludeId = null) {
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-export function createApp() {
+// The options replace the database and GitHub in tests.
+export function createApp({ login = checkLogin, attempts = createLimiter() } = {}) {
   const app = express();
   app.disable('x-powered-by');
   const api = express.Router();
@@ -79,7 +81,11 @@ export function createApp() {
   }));
 
   api.post('/auth/login', wrap(async (req, res) => {
+    // Vercel sets x-real-ip itself, so a caller cannot choose it there.
+    const key = req.get('x-real-ip') || req.socket.remoteAddress || 'unknown';
+    await attempts.attempt(key);
     const user = await login(req.body || {});
+    await attempts.clear(key);
     res.json({ token: signToken(user), user: publicUser(user) });
   }));
 
