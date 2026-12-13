@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { AnimatePresence, LayoutGroup, motion, useMotionValue, useSpring } from 'motion/react';
 import { featuredRepos, site } from '../../config/site.js';
-import { loadRepos, prettyName, sortRepos } from '../../lib/github.js';
+import { loadRepos, ogImage, prettyName, sortRepos } from '../../lib/github.js';
 import { ease, useFinePointer } from '../../lib/motion.js';
 import Reveal from '../motion/Reveal.jsx';
 
@@ -33,14 +33,18 @@ function Preview({ repo }) {
         {repo && (
           <motion.div
             key={repo.id}
-            className="w-72 rounded-2xl bg-fg p-5 text-bg shadow-2xl"
+            className="w-80 overflow-hidden rounded-2xl border-2 border-fg bg-fg text-bg shadow-[6px_6px_0_var(--signal)]"
             initial={{ opacity: 0, scale: 0.8, rotate: -6 }}
             animate={{ opacity: 1, scale: 1, rotate: -2 }}
             exit={{ opacity: 0, scale: 0.8, rotate: 4, transition: { duration: 0.15 } }}
             transition={{ duration: 0.35, ease }}
           >
-            <p className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-signal">{repo.language || 'Project'}</p>
-            <p className="mt-3 font-serif text-xl leading-snug italic">{repo.description || 'Open the code on GitHub.'}</p>
+            {/* Link preview: GitHub's own card for the repo. */}
+            <img src={ogImage(repo.name)} alt="" width="1200" height="600" className="aspect-[2/1] w-full bg-bg object-cover" />
+            <div className="p-4">
+              <p className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-signal">{repo.language || 'Project'}</p>
+              <p className="mt-2 line-clamp-3 font-serif text-lg leading-snug italic">{repo.description || 'Open the code on GitHub.'}</p>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -76,7 +80,7 @@ function Row({ repo, i, onHover }) {
 
 function Tile({ repo, i }) {
   return (
-    <motion.li layout="position" className="rounded-3xl border border-line bg-card">
+    <motion.li layout="position" className="panel rounded-3xl bg-card">
       <a href={repo.html_url} target="_blank" rel="noopener noreferrer" data-cursor="Code" className="group flex h-full min-h-56 flex-col p-6">
         <div className="flex justify-between font-mono text-xs text-muted">
           <span>{String(i + 1).padStart(2, '0')}</span>
@@ -126,7 +130,7 @@ export default function Work() {
             <span className="text-signal">(02)</span> Selected work
           </p>
           <h2 id="work-heading" className="font-display text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.9] font-extrabold tracking-[-0.045em]">
-            Things I&apos;ve <span className="font-serif font-normal italic">built</span>
+            Things I&apos;ve <span className="brush tracking-normal text-signal">built</span>
           </h2>
         </Reveal>
         <div role="group" aria-label="Layout" className="flex rounded-full border border-line p-1 font-mono text-[0.65rem] uppercase tracking-[0.14em]">

@@ -40,3 +40,8 @@ export async function loadRepos(signal) {
   }
   return repos;
 }
+
+// GitHub's own social preview picture for a repo. Public, no key needed.
+export function ogImage(name) {
+  return `https://opengraph.githubassets.com/1/${site.github}/${encodeURIComponent(name)}`;
+}

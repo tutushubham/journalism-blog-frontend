@@ -15,7 +15,7 @@ export default function PageHeader({ eyebrow, index, title, children }) {
         as="h1"
         text={title}
         by="char"
-        className="block font-display text-[clamp(3rem,13vw,11rem)] leading-[0.88] font-extrabold tracking-[-0.045em]"
+        className="brush ink-shadow block text-[clamp(2.8rem,12vw,10rem)] leading-[1.02]"
       />
       {children && (
         <Reveal delay={0.35} className="mt-8 max-w-xl text-lg text-muted sm:text-xl">

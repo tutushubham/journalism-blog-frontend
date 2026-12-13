@@ -20,6 +20,7 @@ const Dashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
 const Editor = lazy(() => import('./pages/admin/Editor.jsx'));
 const Factory = lazy(() => import('./pages/admin/Factory.jsx'));
 const FactoryCard = lazy(() => import('./pages/admin/FactoryCard.jsx'));
+const LifeEditor = lazy(() => import('./pages/admin/LifeEditor.jsx'));
 
 export default function App() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
             <Route path="admin/edit/:id" element={<Editor />} />
             <Route path="admin/factory" element={<Factory />} />
             <Route path="admin/factory/card/:owner/:repo/:number" element={<FactoryCard />} />
+            <Route path="admin/life" element={<LifeEditor />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Route>

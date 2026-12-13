@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
-import PostCard from '../components/PostCard.jsx';
+import { Columns, EmptyIssue, Lead, Masthead } from '../components/blog/Magazine.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { api } from '../lib/api.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
-
-// Matches the page size on the server, so numbering carries on across pages.
-const POSTS_PER_PAGE = 9;
 
 export default function Blog() {
   const { tag } = useParams();
@@ -41,7 +38,7 @@ export default function Blog() {
             ← All posts
           </Link>
         ) : (
-          'Notes on Android, engineering and whatever I am learning.'
+          'Notes on Android, engineering and whatever I am learning, set like a front page.'
         )}
       </PageHeader>
 
@@ -55,6 +52,7 @@ export default function Blog() {
 
       {state.status === 'ready' && (
         <>
+          <Masthead total={state.total} />
           {!tag && state.tags?.length > 0 && (
             <ul className="mb-8 flex flex-wrap gap-2" aria-label="Tags">
               {state.tags.map((t) => (
@@ -71,16 +69,14 @@ export default function Blog() {
           )}
 
           {state.posts.length === 0 ? (
-            <div className="border-y border-line py-16 text-center">
-              <p className="font-serif text-4xl italic">{tag ? 'Nothing with this tag yet.' : 'The first post is on its way.'}</p>
-              <p className="label mt-4">Check back soon</p>
-            </div>
+            <EmptyIssue tag={tag} />
+          ) : page === 1 && !tag ? (
+            <>
+              <Lead post={state.posts[0]} />
+              {state.posts.length > 1 && <Columns posts={state.posts.slice(1)} />}
+            </>
           ) : (
-            <ul>
-              {state.posts.map((p, i) => (
-                <PostCard key={p.id} post={p} index={(state.page - 1) * POSTS_PER_PAGE + i} />
-              ))}
-            </ul>
+            <Columns posts={state.posts} />
           )}
 
           {state.pages > 1 && (

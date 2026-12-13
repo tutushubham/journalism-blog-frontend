@@ -1,5 +1,8 @@
 import pg from 'pg';
 
+// Keep DATE columns as plain 2027-02-07 text, so no time zone can move them by a day.
+pg.types.setTypeParser(1082, (v) => v);
+
 let pool;
 let schemaReady;
 
@@ -77,4 +80,21 @@ async function ensureSchema() {
 export async function query(text, params = []) {
   await ensureSchema();
   return getPool().query(text, params);
+}
+
+// Runs fn(client) inside one transaction on a single connection.
+export async function withTransaction(fn) {
+  await ensureSchema();
+  const client = await getPool().connect();
+  try {
+    await client.query('BEGIN');
+    const result = await fn(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
 }

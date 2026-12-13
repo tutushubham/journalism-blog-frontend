@@ -20,7 +20,7 @@ export default [
     },
   },
   {
-    files: ['api/**/*.js', 'server/**/*.js'],
+    files: ['api/**/*.js', 'server/**/*.js', 'shared/**/*.js'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.node },
     rules: { ...js.configs.recommended.rules },
   },

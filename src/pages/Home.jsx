@@ -15,8 +15,8 @@ export default function Home() {
     <div className="space-y-32 sm:space-y-44">
       <Hero />
 
-      <div className="-mx-5 -rotate-2 bg-signal py-4 text-[#0e0e0c] sm:-mx-8 sm:py-5">
-        <Marquee className="font-display text-4xl font-extrabold tracking-tight uppercase sm:text-6xl">
+      <div className="-mx-5 -rotate-2 border-y-2 border-fg bg-signal py-4 text-[#0e0e0c] sm:-mx-8 sm:py-5">
+        <Marquee className="comic text-4xl uppercase sm:text-6xl">
           {band.map((w) => (
             <span key={w} className="flex items-center">
               <span className="px-5">{w}</span>

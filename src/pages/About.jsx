@@ -2,6 +2,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import CountUp from '../components/motion/CountUp.jsx';
 import Marquee from '../components/motion/Marquee.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
+import Timeline from '../components/ui/Timeline.jsx';
 import { about, site } from '../config/site.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 
@@ -35,41 +36,46 @@ export default function About() {
           { to: about.community.length, suffix: '', text: 'student and community roles' },
         ].map((s) => (
           <div key={s.text} className="border-t border-fg pt-4">
-            <CountUp to={s.to} suffix={s.suffix} className="font-display text-6xl font-extrabold tracking-tighter sm:text-7xl" />
+            <CountUp to={s.to} suffix={s.suffix} className="comic text-6xl sm:text-7xl" />
             <p className="mt-2 text-sm text-muted">{s.text}</p>
           </div>
         ))}
       </Reveal>
 
-      <Block index="A" title="Work">
-        <ol>
-          {about.work.map((job, i) => (
-            <Reveal as="li" key={job.place} delay={i * 0.04} className="border-b border-line py-6 first:pt-0 last:border-0">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+      <section aria-labelledby="work-title" className="border-t border-line pt-12 md:pt-16">
+        <Reveal as="p" id="work-title" className="label mb-12">
+          <span className="text-signal">(A)</span> Work
+        </Reveal>
+        <Timeline
+          entries={about.work.map((job) => ({
+            key: job.place,
+            marker: job.years.match(/\d{4}/)?.[0] ?? '',
+            sub: job.years,
+            content: (
+              <>
                 <h2 className="font-display text-[clamp(1.8rem,4vw,3rem)] leading-none font-bold tracking-[-0.03em]">{job.place}</h2>
-                <span className="label">{job.years}</span>
-              </div>
-              <ul className="mt-3 space-y-0.5">
-                {job.roles.map((r) => (
-                  <li key={r.title} className="font-serif text-xl italic text-muted">
-                    {r.title}
-                    {r.years && <span className="font-mono text-xs not-italic"> · {r.years}</span>}
-                  </li>
-                ))}
-              </ul>
-              {job.highlights && (
-                <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {job.highlights.map((h) => (
-                    <li key={h} className="rounded-2xl border border-line bg-card p-4 text-sm">
-                      {h}
+                <ul className="mt-3 space-y-0.5">
+                  {job.roles.map((r) => (
+                    <li key={r.title} className="font-serif text-xl italic text-muted">
+                      {r.title}
+                      {r.years && <span className="font-mono text-xs not-italic"> · {r.years}</span>}
                     </li>
                   ))}
                 </ul>
-              )}
-            </Reveal>
-          ))}
-        </ol>
-      </Block>
+                {job.highlights && (
+                  <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                    {job.highlights.map((h) => (
+                      <li key={h} className="panel rounded-2xl bg-card p-4 text-sm">
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ),
+          }))}
+        />
+      </section>
 
       <Block index="B" title="Education">
         <ul className="space-y-6">
