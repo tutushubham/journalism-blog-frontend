@@ -15,7 +15,7 @@ function RepoCard({ repo, featured, i }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.6, ease, delay: Math.min(i, 8) * 0.04 }}
-      className="group flex flex-col rounded-3xl border border-line bg-card p-6 transition-colors duration-500 hover:border-signal"
+      className="panel halftone group relative flex flex-col overflow-hidden rounded-3xl bg-card p-6"
     >
       <div className="flex items-start justify-between gap-3 font-mono text-xs text-muted">
         <span>{String(i + 1).padStart(2, '0')}</span>

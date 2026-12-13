@@ -15,7 +15,7 @@ export default function Life() {
           <Reveal as="li" key={item.title} delay={i * 0.04} className="group border-t border-line py-8 last:border-b sm:py-12">
             <div className="grid gap-4 md:grid-cols-12 md:items-baseline">
               <span className="font-mono text-xs text-muted md:col-span-1">{String(i + 1).padStart(2, '0')}</span>
-              <h2 className="font-display text-[clamp(2.6rem,8vw,7rem)] leading-[0.9] font-extrabold tracking-[-0.05em] transition-colors duration-500 group-hover:text-signal md:col-span-6">
+              <h2 className="brush text-[clamp(2.4rem,7.5vw,6.5rem)] leading-[1.05] transition-colors duration-500 group-hover:text-signal md:col-span-6">
                 {item.title}
               </h2>
               <div className="md:col-span-5">

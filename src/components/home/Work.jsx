@@ -76,7 +76,7 @@ function Row({ repo, i, onHover }) {
 
 function Tile({ repo, i }) {
   return (
-    <motion.li layout="position" className="rounded-3xl border border-line bg-card">
+    <motion.li layout="position" className="panel rounded-3xl bg-card">
       <a href={repo.html_url} target="_blank" rel="noopener noreferrer" data-cursor="Code" className="group flex h-full min-h-56 flex-col p-6">
         <div className="flex justify-between font-mono text-xs text-muted">
           <span>{String(i + 1).padStart(2, '0')}</span>
@@ -126,7 +126,7 @@ export default function Work() {
             <span className="text-signal">(02)</span> Selected work
           </p>
           <h2 id="work-heading" className="font-display text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.9] font-extrabold tracking-[-0.045em]">
-            Things I&apos;ve <span className="font-serif font-normal italic">built</span>
+            Things I&apos;ve <span className="brush tracking-normal text-signal">built</span>
           </h2>
         </Reveal>
         <div role="group" aria-label="Layout" className="flex rounded-full border border-line p-1 font-mono text-[0.65rem] uppercase tracking-[0.14em]">

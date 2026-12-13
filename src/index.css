@@ -38,6 +38,10 @@
   --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  /* Comic touches: a brush marker for key words (Permanent Marker, Apache 2.0)
+     and comic caps for numbers and the band (Bangers, OFL). Both from Google Fonts. */
+  --font-brush: 'Permanent Marker', 'Bricolage Grotesque', cursive;
+  --font-comic: 'Bangers', 'Bricolage Grotesque', ui-sans-serif, sans-serif;
   --color-accent-300: #ff9a7a;
   --color-accent-400: #ff6e45;
   --color-accent-500: #ff4d1c;
@@ -96,6 +100,65 @@ html.lenis body {
   100% { transform: translate(0, 0); }
 }
 
+/*
+  Comic touches, kept light: brush lettering, an off-register ink shadow,
+  bold ink outlines with a hard drop shadow, and a few halftone dots.
+*/
+.brush {
+  font-family: var(--font-brush);
+  font-weight: 400;
+  letter-spacing: 0;
+  font-synthesis: none;
+}
+.comic {
+  font-family: var(--font-comic);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  font-synthesis: none;
+}
+/* The print slipped a little: an orange copy sits just behind the letters. */
+.ink-shadow {
+  text-shadow: 0.045em 0.045em 0 var(--signal);
+}
+/* For orange words: a dark copy behind them instead. */
+.ink-shadow-ink {
+  text-shadow: 0.04em 0.04em 0 var(--fg);
+}
+/* A comic panel: thick ink outline and a hard shadow that lifts on hover. */
+.panel {
+  border: 2px solid var(--fg);
+  box-shadow: 5px 5px 0 var(--fg);
+  transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+}
+.panel:hover,
+.panel:focus-within {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--signal);
+}
+/* A patch of halftone dots that fades out from one corner. Needs a positioned parent. */
+.halftone::before {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 65%;
+  height: 75%;
+  pointer-events: none;
+  background-image: radial-gradient(var(--signal) 1.3px, transparent 1.7px);
+  background-size: 9px 9px;
+  -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(circle at 100% 100%, #000 0%, transparent 70%);
+  opacity: 0.5;
+}
+.halftone-tl::before {
+  left: -1px;
+  top: -1px;
+  right: auto;
+  bottom: auto;
+  -webkit-mask-image: radial-gradient(circle at 0% 0%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(circle at 0% 0%, #000 0%, transparent 70%);
+}
+
 /* Small mono labels used across the site. */
 .label {
   @apply font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted;
@@ -117,6 +180,10 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   .grain::after {
     animation: none;
+  }
+  .panel:hover,
+  .panel:focus-within {
+    transform: none;
   }
   *,
   *::before,

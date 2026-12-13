@@ -65,7 +65,7 @@ export default function Post() {
         <SplitText
           as="h1"
           text={post.title}
-          className="mt-5 block font-display text-[clamp(2.4rem,6.5vw,5rem)] leading-[0.95] font-extrabold tracking-[-0.04em]"
+          className="brush ink-shadow mt-5 block text-[clamp(2.2rem,6vw,4.6rem)] leading-[1.08]"
         />
         {post.excerpt && (
           <Reveal delay={0.3} as="p" className="mt-6 font-serif text-2xl leading-snug italic text-muted">

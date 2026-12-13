@@ -47,7 +47,7 @@ export default function Preloader({ onDone }) {
           <div className="h-px flex-1 bg-bg/20">
             <div ref={bar} className="h-px origin-left scale-x-0 bg-signal" />
           </div>
-          <span ref={count} className="font-display text-[22vw] leading-[0.75] font-extrabold tracking-tighter tabular-nums sm:text-[12rem]">
+          <span ref={count} className="comic text-[22vw] leading-[0.8] tabular-nums sm:text-[12rem]">
             000
           </span>
         </div>

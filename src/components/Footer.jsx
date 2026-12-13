@@ -16,7 +16,7 @@ export default function Footer() {
       <a href={linkedIn} target="_blank" rel="noopener noreferrer" data-cursor="Say hi" className="group block py-10 sm:py-16">
         <Marquee speed={2.4} className="pb-[0.12em] font-display text-[18vw] leading-[1.05] font-extrabold tracking-tighter sm:text-[13vw]">
           <span className="px-[0.15em] transition-colors duration-500 group-hover:text-signal">Let&apos;s talk</span>
-          <span className="px-[0.15em] font-serif font-normal italic text-signal transition-colors duration-500 group-hover:text-fg">
+          <span className="brush ink-shadow-ink px-[0.15em] text-signal transition-colors duration-500 group-hover:text-fg">
             say hello
           </span>
         </Marquee>

@@ -35,7 +35,7 @@ export default function About() {
           { to: about.community.length, suffix: '', text: 'student and community roles' },
         ].map((s) => (
           <div key={s.text} className="border-t border-fg pt-4">
-            <CountUp to={s.to} suffix={s.suffix} className="font-display text-6xl font-extrabold tracking-tighter sm:text-7xl" />
+            <CountUp to={s.to} suffix={s.suffix} className="comic text-6xl sm:text-7xl" />
             <p className="mt-2 text-sm text-muted">{s.text}</p>
           </div>
         ))}

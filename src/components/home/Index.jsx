@@ -17,7 +17,7 @@ export default function Index() {
             <Link to={s.to} data-cursor="Open" className="group flex items-center justify-between gap-6 py-4 sm:py-6">
               <span className="flex items-baseline gap-4">
                 <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, '0')}</span>
-                <span className="font-display text-[clamp(2.6rem,9vw,8rem)] leading-[0.9] font-extrabold tracking-[-0.05em] transition-all duration-500 group-hover:translate-x-4 group-hover:text-signal">
+                <span className="brush text-[clamp(2.4rem,8.5vw,7.5rem)] leading-[1.05] transition-all duration-500 group-hover:translate-x-4 group-hover:text-signal">
                   {s.label}
                 </span>
               </span>
