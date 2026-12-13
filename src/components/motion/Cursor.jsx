@@ -10,7 +10,7 @@ export default function Cursor() {
   const y = useMotionValue(-100);
   const sx = useSpring(x, { stiffness: 600, damping: 40, mass: 0.3 });
   const sy = useSpring(y, { stiffness: 600, damping: 40, mass: 0.3 });
-  const [hover, setHover] = useState({ on: false, label: '' });
+  const [hover, setHover] = useState({ on: false, label: '', plain: false });
 
   useEffect(() => {
     if (!fine) return undefined;
@@ -20,7 +20,9 @@ export default function Cursor() {
     };
     const over = (e) => {
       const el = e.target.closest?.('a, button, [data-cursor]');
-      setHover(el ? { on: true, label: el.getAttribute('data-cursor') || '' } : { on: false, label: '' });
+      // Over the orange menu the blended dot turns blue, so draw it in ink there.
+      const plain = Boolean(e.target.closest?.('[data-cursor-plain]'));
+      setHover(el ? { on: true, label: el.getAttribute('data-cursor') || '', plain } : { on: false, label: '', plain });
     };
     window.addEventListener('pointermove', move, { passive: true });
     window.addEventListener('pointerover', over, { passive: true });
@@ -36,7 +38,7 @@ export default function Cursor() {
   return (
     <motion.div
       aria-hidden="true"
-      className={`pointer-events-none fixed top-0 left-0 z-[80] flex items-center justify-center rounded-full ${hover.label ? 'bg-fg' : 'bg-[#efebe3] mix-blend-difference'}`}
+      className={`pointer-events-none fixed top-0 left-0 z-[80] flex items-center justify-center rounded-full ${hover.label ? 'bg-fg' : hover.plain ? 'bg-[#0e0e0c]/25' : 'bg-[#efebe3] mix-blend-difference'}`}
       style={{ x: sx, y: sy, translateX: '-50%', translateY: '-50%' }}
       animate={{ width: size, height: size }}
       transition={{ type: 'spring', stiffness: 400, damping: 30 }}

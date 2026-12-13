@@ -24,6 +24,7 @@ function MobileMenu({ onClose, user }) {
   return (
     <motion.div
       id="mobile-nav"
+      data-cursor-plain
       className="fixed inset-0 z-[55] flex flex-col bg-signal px-5 pt-24 pb-8 text-[#0e0e0c] md:hidden"
       initial={{ clipPath: 'inset(0 0 100% 0)' }}
       animate={{ clipPath: 'inset(0 0 0% 0)' }}
@@ -90,7 +91,7 @@ export default function Header() {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-[58] ${open ? 'text-[#0e0e0c]' : 'text-[#efebe3] mix-blend-difference'}`}>
+      <header data-cursor-plain={open || undefined} className={`fixed inset-x-0 top-0 z-[58] ${open ? 'text-[#0e0e0c]' : 'text-[#efebe3] mix-blend-difference'}`}>
         <div className="flex items-start justify-between gap-6 px-5 py-4 sm:px-8 sm:py-5">
           <Link to="/" className="font-display text-lg leading-none font-bold tracking-tight" data-cursor="Home">
             {site.brand}

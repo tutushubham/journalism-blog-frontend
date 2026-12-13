@@ -44,7 +44,7 @@ function Pages() {
         {moved && key !== '/admin' && (
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-[57] origin-top bg-signal"
+            className="pointer-events-none fixed inset-0 z-[59] origin-top bg-signal"
             initial={{ scaleY: 1 }}
             animate={{ scaleY: 0 }}
             transition={{ duration: 0.8, ease }}
