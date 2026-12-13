@@ -20,7 +20,7 @@ const wide = {
 const featuredSet = new Set(featuredRepos.map((f) => f.toLowerCase()));
 const isFeatured = (r) => featuredSet.has(r.name.toLowerCase());
 
-// Groups repos by the year they were started, oldest year first. Inside a year, featured first.
+// Groups repos by the year they were started, newest year first. Inside a year, featured first, then newest.
 function byYear(repos) {
   const map = new Map();
   repos.forEach((r) => {
@@ -29,11 +29,11 @@ function byYear(repos) {
     map.get(y).push(r);
   });
   return [...map.entries()]
-    .sort((a, b) => a[0] - b[0])
+    .sort((a, b) => b[0] - a[0])
     .map(([y, list]) => [
       y,
       list.sort(
-        (a, b) => featuredRank(a.name) - featuredRank(b.name) || b.stargazers_count - a.stargazers_count || new Date(a.created_at) - new Date(b.created_at),
+        (a, b) => featuredRank(a.name) - featuredRank(b.name) || new Date(b.created_at) - new Date(a.created_at),
       ),
     ]);
 }

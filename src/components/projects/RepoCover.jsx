@@ -28,7 +28,7 @@ export default function RepoCover({ repo, featured, i }) {
             <span className="comic text-4xl">{repo.language || 'Code'}</span>
           </div>
         )}
-        <span className="absolute top-3 left-3 rounded-full border-2 border-fg bg-bg px-2 py-0.5 font-mono text-[0.65rem]">
+        <span className="absolute bottom-3 left-3 rounded-full border-2 border-fg bg-bg px-2 py-0.5 font-mono text-[0.65rem]">
           #{String(i + 1).padStart(2, '0')}
         </span>
         {featured && (

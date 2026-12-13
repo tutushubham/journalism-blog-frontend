@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import RepoCover from './RepoCover.jsx';
 
-// Desktop: scrolling down moves the years sideways, from the first project to the latest.
+// Desktop: scrolling down moves the years sideways, from the latest project back to the first.
 export function SidewaysYears({ groups, isFeatured }) {
   const section = useRef(null);
   const track = useRef(null);

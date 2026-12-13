@@ -92,17 +92,37 @@ function Running({ items }) {
   );
 }
 
-// A small mountain line drawn from each trek's height.
-function AltitudeLine({ treks }) {
-  const heights = treks.map((t) => Number.parseInt(String(t.stat).replace(/[^\d]/g, ''), 10)).filter((h) => h > 0);
-  if (heights.length < 2) return null;
-  const max = Math.max(...heights);
-  const w = 100 / heights.length;
-  const pts = heights.map((h, i) => `${w * i + w / 2},${100 - (h / max) * 80}`).join(' ');
+// One peak per trek, drawn to scale by height, like a skyline of the mountains.
+function Peaks({ treks }) {
+  const list = treks
+    .map((t) => ({ t, h: Number.parseInt(String(t.stat).replace(/[^\d]/g, ''), 10) }))
+    .filter((x) => x.h > 0);
+  if (list.length < 2) return null;
+  const max = Math.max(...list.map((x) => x.h));
+  const W = 100 * list.length;
   return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="mb-8 h-24 w-full text-signal sm:h-32">
-      <polyline points={`0,100 ${pts} 100,100`} fill="currentColor" fillOpacity="0.12" stroke="none" />
-      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+    <svg viewBox={`0 0 ${W} 110`} aria-hidden="true" className="mb-10 h-28 w-full sm:h-36">
+      <line x1="0" x2={W} y1="100" y2="100" stroke="var(--fg)" strokeWidth="2" />
+      {list.map(({ t, h }, i) => {
+        const top = 100 - (h / max) * 80;
+        const cx = 100 * i + 50;
+        return (
+          <g key={t.id ?? t.title}>
+            <polygon
+              points={`${cx - 46},100 ${cx},${top} ${cx + 46},100`}
+              fill={t.result ? 'none' : 'var(--signal)'}
+              fillOpacity="0.85"
+              stroke="var(--fg)"
+              strokeWidth="2"
+              strokeDasharray={t.result ? '5 4' : undefined}
+              strokeLinejoin="round"
+            />
+            <text x={cx} y={top - 6} textAnchor="middle" className="fill-fg font-mono text-[9px]">
+              {t.stat}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -110,7 +130,7 @@ function AltitudeLine({ treks }) {
 function Treks({ items }) {
   return (
     <>
-      <AltitudeLine treks={items} />
+      <Peaks treks={items} />
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((t, i) => (
           <Reveal as="li" key={t.id ?? t.title} delay={i * 0.06}>
@@ -202,8 +222,8 @@ export default function Life() {
 
       {items && (
         <>
-          <nav aria-label="Chapters" className="sticky top-20 z-20 -mx-2 mb-4 overflow-x-auto px-2 no-scrollbar">
-            <ol className="flex w-max gap-2 rounded-full border-2 border-fg bg-bg/90 p-1.5 backdrop-blur">
+          <nav aria-label="Chapters" className="-mx-2 mb-4 overflow-x-auto px-2 no-scrollbar">
+            <ol className="flex w-max gap-2 rounded-full border-2 border-fg bg-bg p-1.5">
               {chapters.map((s, i) => (
                 <li key={s}>
                   <a href={`#${s}`} className="block rounded-full px-3 py-1 font-mono text-xs transition-colors hover:bg-fg hover:text-bg">
