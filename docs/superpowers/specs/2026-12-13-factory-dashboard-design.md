@@ -25,7 +25,7 @@ Starting Claude runs, creating cards or issues, Notion, Vercel's API, more than 
 | The site queues decisions; the daily factory run applies them | No token on the site. Up to a day late, uses plan usage, needs a sync job and a snapshot. |
 | A GitHub App instead of a personal token | Narrower access, but not confirmed to work with a board owned by a user account. |
 
-Chosen by the owner's rule "whichever is cheaper".
+Chosen by the owner: GitHub has direct APIs for the board, comments and pull requests, and this is also the cheaper option.
 
 ## The page
 `/admin/factory`, behind the existing owner login, linked from `/admin`, not indexed by search engines, usable on a phone, in the site's visual style but denser.
