@@ -1,73 +1,74 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
+import Stats from '../components/projects/Stats.jsx';
+import { SidewaysYears, StackedYears } from '../components/projects/YearTrack.jsx';
 import { featuredRepos, site } from '../config/site.js';
-import { loadRepos, prettyName, sortRepos } from '../lib/github.js';
-import { ease } from '../lib/motion.js';
+import { featuredRank, loadRepos } from '../lib/github.js';
+import { usePrefersReducedMotion } from '../lib/motion.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 
-function RepoCard({ repo, featured, i }) {
-  return (
-    <motion.li
-      layout
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.6, ease, delay: Math.min(i, 8) * 0.04 }}
-      className="panel halftone group relative flex flex-col overflow-hidden rounded-3xl bg-card p-6"
-    >
-      <div className="flex items-start justify-between gap-3 font-mono text-xs text-muted">
-        <span>{String(i + 1).padStart(2, '0')}</span>
-        {featured && <span className="rounded-full bg-signal px-2.5 py-0.5 text-[#0e0e0c]">Featured</span>}
-      </div>
-      <h2 className="mt-8 font-display text-3xl leading-[0.95] font-bold tracking-[-0.03em] capitalize">{prettyName(repo.name)}</h2>
-      <p className="mt-3 flex-1 text-sm text-muted">{repo.description || 'No description yet.'}</p>
-      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 text-sm">
-        {repo.language && <span className="label">{repo.language}</span>}
-        {repo.stargazers_count > 0 && <span className="label">★ {repo.stargazers_count}</span>}
-        <span className="ml-auto flex gap-4">
-          <a href={repo.html_url} target="_blank" rel="noopener noreferrer" data-cursor="Code" className="link-line font-medium">
-            Code ↗
-          </a>
-          {repo.homepage && /^https?:\/\//.test(repo.homepage) && (
-            <a href={repo.homepage} target="_blank" rel="noopener noreferrer" data-cursor="Live" className="link-line font-medium text-signal">
-              Live ↗
-            </a>
-          )}
-        </span>
-      </div>
-    </motion.li>
-  );
+const wide = {
+  subscribe(cb) {
+    const m = window.matchMedia('(min-width: 1024px)');
+    m.addEventListener('change', cb);
+    return () => m.removeEventListener('change', cb);
+  },
+  get: () => window.matchMedia('(min-width: 1024px)').matches,
+};
+
+const featuredSet = new Set(featuredRepos.map((f) => f.toLowerCase()));
+const isFeatured = (r) => featuredSet.has(r.name.toLowerCase());
+
+// Groups repos by the year they were started, oldest year first. Inside a year, featured first.
+function byYear(repos) {
+  const map = new Map();
+  repos.forEach((r) => {
+    const y = new Date(r.created_at).getFullYear();
+    if (!map.has(y)) map.set(y, []);
+    map.get(y).push(r);
+  });
+  return [...map.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([y, list]) => [
+      y,
+      list.sort(
+        (a, b) => featuredRank(a.name) - featuredRank(b.name) || b.stargazers_count - a.stargazers_count || new Date(a.created_at) - new Date(b.created_at),
+      ),
+    ]);
 }
 
 export default function Projects() {
   useDocumentTitle('Projects');
   const [state, setState] = useState({ status: 'loading', repos: [], error: '' });
   const [lang, setLang] = useState('All');
+  const isWide = useSyncExternalStore(wide.subscribe, wide.get, () => false);
+  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     const ctrl = new AbortController();
     loadRepos(ctrl.signal)
-      .then((repos) => setState({ status: 'ready', repos: sortRepos(repos), error: '' }))
+      .then((repos) => setState({ status: 'ready', repos, error: '' }))
       .catch((err) => {
         if (err.name !== 'AbortError') setState({ status: 'error', repos: [], error: err.message });
       });
     return () => ctrl.abort();
   }, []);
 
-  const featuredSet = new Set(featuredRepos.map((f) => f.toLowerCase()));
   const languages = useMemo(() => {
     const counts = new Map();
     state.repos.forEach((r) => r.language && counts.set(r.language, (counts.get(r.language) || 0) + 1));
     return ['All', ...[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([l]) => l)];
   }, [state.repos]);
-  const shown = lang === 'All' ? state.repos : state.repos.filter((r) => r.language === lang);
+  const groups = useMemo(
+    () => byYear(lang === 'All' ? state.repos : state.repos.filter((r) => r.language === lang)),
+    [state.repos, lang],
+  );
 
   return (
     <>
       <PageHeader eyebrow="Projects" index="02" title="Things I've built">
-        Apps, games and experiments. This list comes straight from my GitHub, so it&apos;s always current.
+        Every public project on my GitHub, year by year. It updates by itself whenever I push something new.
       </PageHeader>
 
       {state.status === 'loading' && <Spinner />}
@@ -82,6 +83,7 @@ export default function Projects() {
       )}
       {state.status === 'ready' && (
         <>
+          <Stats repos={state.repos} />
           <div role="group" aria-label="Filter by language" className="mb-8 flex flex-wrap gap-2">
             {languages.map((l) => (
               <button
@@ -89,21 +91,22 @@ export default function Projects() {
                 type="button"
                 aria-pressed={lang === l}
                 onClick={() => setLang(l)}
-                className={`rounded-full border px-4 py-1.5 font-mono text-xs transition-colors ${
-                  lang === l ? 'border-fg bg-fg text-bg' : 'border-line text-muted hover:text-fg'
+                className={`rounded-full border-2 px-4 py-1.5 font-mono text-xs transition-colors ${
+                  lang === l ? 'border-fg bg-fg text-bg' : 'border-line text-muted hover:border-fg hover:text-fg'
                 }`}
               >
                 {l}
               </button>
             ))}
           </div>
-          <motion.ul layout className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <AnimatePresence mode="popLayout">
-              {shown.map((r, i) => (
-                <RepoCard key={r.id} repo={r} i={i} featured={featuredSet.has(r.name.toLowerCase())} />
-              ))}
-            </AnimatePresence>
-          </motion.ul>
+          {isWide && !reduced ? (
+            <>
+              <p className="label mb-2">Scroll down to travel through the years →</p>
+              <SidewaysYears groups={groups} isFeatured={isFeatured} />
+            </>
+          ) : (
+            <StackedYears groups={groups} isFeatured={isFeatured} />
+          )}
         </>
       )}
     </>

@@ -54,9 +54,14 @@ export default function Dashboard() {
             </p>
           )}
         </div>
-        <Link to="/admin/new" className="rounded-xl bg-accent-500 px-4 py-2.5 text-sm font-semibold text-stone-950 hover:bg-accent-400">
-          New post
-        </Link>
+        <div className="flex gap-2">
+          <Link to="/admin/life" className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold">
+            Edit Life page
+          </Link>
+          <Link to="/admin/new" className="rounded-xl bg-accent-500 px-4 py-2.5 text-sm font-semibold text-stone-950 hover:bg-accent-400">
+            New post
+          </Link>
+        </div>
       </div>
 
       {state.status === 'loading' && <Spinner />}

@@ -240,3 +240,37 @@ html.lenis body {
 .prose td {
   @apply border border-line px-3 py-2 text-left;
 }
+
+/* Card spotlight: a glow that follows the pointer (set by Spotlight.jsx). */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--signal) 22%, transparent),
+    transparent 60%
+  );
+  transition: opacity 0.4s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Hide a scrollbar but keep scrolling (used by the Projects year track on phones). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

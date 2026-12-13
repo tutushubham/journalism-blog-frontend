@@ -6,6 +6,7 @@ import { useIntroDone } from '../../lib/intro.js';
 import SplitText from '../motion/SplitText.jsx';
 import Magnetic from '../motion/Magnetic.jsx';
 import { useLenis } from '../motion/SmoothScroll.jsx';
+import GlowingDots from '../ui/GlowingDots.jsx';
 
 const doing = ['build Android apps', 'run road races', 'trek the Himalayas', 'play guitar', 'photograph food'];
 
@@ -55,7 +56,8 @@ export default function Hero() {
   };
 
   return (
-    <section ref={ref} className="halftone relative -mx-5 flex min-h-[calc(100svh-4rem)] flex-col justify-between px-5 pt-8 pb-8 sm:-mx-8 sm:min-h-[calc(100svh-5rem)] sm:px-8">
+    <section ref={ref} className="halftone relative isolate -mx-5 flex min-h-[calc(100svh-4rem)] flex-col justify-between px-5 pt-8 pb-8 sm:-mx-8 sm:min-h-[calc(100svh-5rem)] sm:px-8">
+      <GlowingDots />
       <motion.div
         className="flex items-start justify-between gap-4"
         initial={{ opacity: 0 }}
