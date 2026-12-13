@@ -72,7 +72,15 @@ function Project({ project }) {
                   {p}: {done} of {total} done
                 </dt>
                 <dd>
-                  <progress value={done} max={total} className="h-1.5 w-full accent-signal" />
+                  <div
+                    role="progressbar"
+                    aria-label={`${p} cards done`}
+                    aria-valuenow={done}
+                    aria-valuemax={total}
+                    className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"
+                  >
+                    <div className="h-full bg-signal" style={{ width: `${(done / total) * 100}%` }} />
+                  </div>
                 </dd>
               </div>
             );
