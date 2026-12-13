@@ -54,6 +54,9 @@ export default function Dashboard() {
             </p>
           )}
         </div>
+        <Link to="/admin/factory" className="link-line ml-auto text-sm">
+          Factory
+        </Link>
         <Link to="/admin/new" className="rounded-xl bg-accent-500 px-4 py-2.5 text-sm font-semibold text-stone-950 hover:bg-accent-400">
           New post
         </Link>

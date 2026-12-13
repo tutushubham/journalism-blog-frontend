@@ -31,8 +31,17 @@ Without `DATABASE_URL` the site still runs; the blog just says it's being set up
 | `DATABASE_URL` | A Postgres connection string, for example from Neon. |
 | `JWT_SECRET` | A random string of at least 32 characters. Make one with `openssl rand -base64 48`. |
 | `OWNER_EMAIL` | The only email allowed to create the owner account. |
+| `GITHUB_TOKEN`, `FACTORY_BOARD_OWNER`, `FACTORY_BOARD_NUMBER`, `FACTORY_REPOS` | Optional, for the factory dashboard below. |
 
 The tables are created automatically the first time the API talks to the database.
+
+## Factory dashboard
+
+`/admin/factory` shows, to the logged-in owner only, what on a GitHub Project board is waiting for approval or blocked, the open pull requests and each project's progress. It is read-only for now.
+
+To connect it, create a classic GitHub token with the `repo` and `project` scopes and an expiry date, then set the four variables above in Vercel for **Production only** and redeploy. `FACTORY_REPOS` is a comma-separated `owner/name` list; nothing outside it is shown. The token can write to every repository you own, so treat it like a password.
+
+Login allows 5 attempts in 15 minutes from one address, and a session lasts one day.
 
 ## Going live on Vercel
 
