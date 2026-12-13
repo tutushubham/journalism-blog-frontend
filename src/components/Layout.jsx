@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useState } from 'react';
 import { useLocation, useOutlet } from 'react-router';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
-import { ease } from '../lib/motion.js';
+import { ease, usePrefersReducedMotion } from '../lib/motion.js';
 import Cursor from './motion/Cursor.jsx';
 import Preloader from './motion/Preloader.jsx';
 import { scrollToTop, SmoothScroll, useLenis } from './motion/SmoothScroll.jsx';
@@ -26,6 +26,7 @@ function Pages() {
   const { pathname } = useLocation();
   const outlet = useOutlet();
   const lenis = useLenis();
+  const reduced = usePrefersReducedMotion();
   // Admin pages swap without the curtain so editing stays quick.
   const key = pathname.startsWith('/admin') ? '/admin' : pathname;
   // The curtain only plays once someone has moved between pages, not on the first load.
@@ -34,25 +35,30 @@ function Pages() {
   if (!moved && key !== firstKey) setMoved(true);
 
   return (
-    <AnimatePresence mode="wait" onExitComplete={() => scrollToTop(lenis)}>
-      <motion.div
-        key={key}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1, transition: { duration: 0.4 } }}
-        exit={{ opacity: 0, transition: { duration: 0.35, ease } }}
-      >
-        {moved && key !== '/admin' && (
-          <motion.div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-[59] origin-top bg-signal"
-            initial={{ scaleY: 1 }}
-            animate={{ scaleY: 0 }}
-            transition={{ duration: 0.8, ease }}
-          />
-        )}
-        <Suspense fallback={<Spinner full />}>{outlet}</Suspense>
-      </motion.div>
-    </AnimatePresence>
+    <>
+      <AnimatePresence mode="wait" onExitComplete={() => scrollToTop(lenis)}>
+        <motion.div
+          key={key}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: 0.4 } }}
+          exit={{ opacity: 0, transition: { duration: 0.35, ease } }}
+        >
+          <Suspense fallback={<Spinner full />}>{outlet}</Suspense>
+        </motion.div>
+      </AnimatePresence>
+      {/* The curtain lives outside the fading page so it stays solid and covers the header.
+          It wipes up over the old page, then lifts off the new one. */}
+      {moved && !reduced && key !== '/admin' && (
+        <motion.div
+          key={key}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[59] bg-signal"
+          initial={{ clipPath: 'inset(100% 0% 0% 0%)' }}
+          animate={{ clipPath: ['inset(100% 0% 0% 0%)', 'inset(0% 0% 0% 0%)', 'inset(0% 0% 0% 0%)', 'inset(0% 0% 100% 0%)'] }}
+          transition={{ duration: 1.1, times: [0, 0.32, 0.45, 1], ease }}
+        />
+      )}
+    </>
   );
 }
 
