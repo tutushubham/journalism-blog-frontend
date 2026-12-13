@@ -26,7 +26,7 @@ export default function ScrollWords({ text, className = '', highlight = [] }) {
           return (
             <span key={i}>
               <Word progress={scrollYProgress} range={[start, start + 1 / words.length]}>
-                {marked.has(plain) ? <em className="font-serif font-normal text-signal">{w}</em> : w}
+                {marked.has(plain) ? <em className="brush text-signal not-italic">{w}</em> : w}
               </Word>{' '}
             </span>
           );

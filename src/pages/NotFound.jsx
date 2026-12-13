@@ -8,7 +8,7 @@ export default function NotFound() {
   useDocumentTitle('Page not found');
   return (
     <div className="flex min-h-[70svh] flex-col items-center justify-center py-16 text-center">
-      <p aria-hidden="true" className="flex font-display text-[38vw] leading-[0.8] font-extrabold tracking-[-0.06em] sm:text-[22rem]">
+      <p aria-hidden="true" className="comic ink-shadow flex text-[38vw] leading-[0.85] sm:text-[22rem]">
         {['4', '0', '4'].map((d, i) => (
           <motion.span
             key={i}

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { motion, useScroll, useSpring } from 'motion/react';
 import SplitText from '../components/motion/SplitText.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
 import Spinner from '../components/Spinner.jsx';
+import ScrollLine from '../components/ui/ScrollLine.jsx';
 import { formatDate } from '../components/PostCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../lib/api.js';
@@ -32,6 +33,7 @@ export default function Post() {
   const html = useMemo(() => (post ? renderMarkdown(post.body) : ''), [post]);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
+  const bodyRef = useRef(null);
 
   if (state.status === 'loading') return <Spinner full />;
   if (state.status === 'error') {
@@ -41,7 +43,7 @@ export default function Post() {
 
   return (
     <article className="mx-auto max-w-3xl pt-10 sm:pt-16">
-      <motion.div aria-hidden="true" className="fixed inset-x-0 top-0 z-[59] h-1 origin-left bg-signal" style={{ scaleX: progress }} />
+      <motion.div aria-hidden="true" className="fixed inset-x-0 top-0 z-[59] h-1 origin-left bg-signal lg:hidden" style={{ scaleX: progress }} />
       <Link to="/blog" className="label link-line !text-fg">
         ← All posts
       </Link>
@@ -65,7 +67,7 @@ export default function Post() {
         <SplitText
           as="h1"
           text={post.title}
-          className="mt-5 block font-display text-[clamp(2.4rem,6.5vw,5rem)] leading-[0.95] font-extrabold tracking-[-0.04em]"
+          className="brush ink-shadow mt-5 block text-[clamp(2.2rem,6vw,4.6rem)] leading-[1.08]"
         />
         {post.excerpt && (
           <Reveal delay={0.3} as="p" className="mt-6 font-serif text-2xl leading-snug italic text-muted">
@@ -78,7 +80,11 @@ export default function Post() {
           <img src={post.coverUrl} alt="" className="mb-12 w-full rounded-3xl object-cover" />
         </Reveal>
       )}
-      <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+      {/* On wide screens a line traces down the left of the post as you read. */}
+      <div ref={bodyRef} className="relative">
+        <ScrollLine target={bodyRef} offset={['start 40%', 'end 60%']} className="-left-10 hidden lg:block" />
+        <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+      </div>
       {post.tags?.length > 0 && (
         <ul className="mt-16 flex flex-wrap gap-2 border-t border-line pt-6">
           {post.tags.map((t) => (

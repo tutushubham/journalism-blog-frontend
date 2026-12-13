@@ -6,6 +6,7 @@ import { useIntroDone } from '../../lib/intro.js';
 import SplitText from '../motion/SplitText.jsx';
 import Magnetic from '../motion/Magnetic.jsx';
 import { useLenis } from '../motion/SmoothScroll.jsx';
+import GlowingDots from '../ui/GlowingDots.jsx';
 
 const doing = ['build Android apps', 'run road races', 'trek the Himalayas', 'play guitar', 'photograph food'];
 
@@ -24,7 +25,7 @@ function Rotator({ play }) {
         <motion.span
           key={doing[i]}
           aria-hidden="true"
-          className="col-start-1 row-start-1 whitespace-nowrap text-signal"
+          className="brush ink-shadow-ink col-start-1 row-start-1 whitespace-nowrap pr-[0.1em] text-signal not-italic"
           initial={{ y: '100%', opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '-100%', opacity: 0 }}
@@ -55,7 +56,8 @@ export default function Hero() {
   };
 
   return (
-    <section ref={ref} className="relative -mx-5 flex min-h-[calc(100svh-4rem)] flex-col justify-between px-5 pt-8 pb-8 sm:-mx-8 sm:min-h-[calc(100svh-5rem)] sm:px-8">
+    <section ref={ref} className="halftone relative isolate -mx-5 flex min-h-[calc(100svh-4rem)] flex-col justify-between px-5 pt-8 pb-8 sm:-mx-8 sm:min-h-[calc(100svh-5rem)] sm:px-8">
+      <GlowingDots />
       <motion.div
         className="flex items-start justify-between gap-4"
         initial={{ opacity: 0 }}
@@ -73,11 +75,11 @@ export default function Hero() {
       </motion.div>
 
       <motion.div style={{ y, opacity: fade }} className="will-change-transform">
-        <h1 aria-label={site.name} className="font-display leading-[0.8] font-extrabold tracking-[-0.055em]">
+        <h1 aria-label={site.name} className="ink-shadow font-display leading-[0.8] font-extrabold tracking-[-0.055em]">
           <span aria-hidden="true" className="flex items-end gap-[0.25em] text-[min(calc((100vw-2.5rem)*0.148),17rem)] sm:text-[min(calc((100vw-4rem)*0.148),17rem)]">
             <SplitText text={first} by="char" play={ready} delay={0.05} />
             <motion.span
-              className="mb-[0.12em] font-serif text-[0.26em] font-normal tracking-normal italic text-muted"
+              className="brush ink-shadow-ink mb-[0.12em] -rotate-3 text-[0.24em] text-signal"
               initial={{ opacity: 0, x: -20 }}
               animate={ready ? { opacity: 1, x: 0 } : {}}
               transition={{ duration: 1, ease, delay: 0.7 }}
@@ -106,7 +108,7 @@ export default function Hero() {
             <button
               type="button"
               onClick={toWork}
-              className="group flex size-24 shrink-0 items-center justify-center rounded-full bg-signal font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#0e0e0c] transition-transform duration-500 hover:scale-110 sm:size-28"
+              className="group flex size-24 shrink-0 items-center justify-center rounded-full border-2 border-fg bg-signal shadow-[4px_4px_0_var(--fg)] font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#0e0e0c] transition-transform duration-500 hover:scale-110 sm:size-28"
             >
               <span className="flex flex-col items-center gap-1">
                 See work

@@ -10,6 +10,8 @@ import {
   setupNeeded,
   signToken,
 } from './auth.js';
+import { lifeRouter } from './life.js';
+import { videosRouter } from './videos.js';
 
 const PAGE_SIZE = 9;
 
@@ -196,6 +198,8 @@ export function createApp() {
   }));
 
   api.use('/admin', admin);
+  api.use(lifeRouter());
+  api.use(videosRouter());
 
   api.use((_req, _res, next) => next(new HttpError(404, 'Not found.')));
 

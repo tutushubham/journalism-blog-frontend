@@ -18,7 +18,7 @@ function Card({ className = '', delay = 0, children }) {
     <Reveal
       delay={delay}
       onPointerMove={fine ? track : undefined}
-      className={`group relative overflow-hidden rounded-3xl border border-line bg-card p-6 sm:p-7 ${className}`}
+      className={`panel group relative overflow-hidden rounded-3xl bg-card p-6 sm:p-7 ${className}`}
     >
       {fine && (
         <span
@@ -42,9 +42,9 @@ function greeting(hour) {
 function TimeCard() {
   const { hh, mm, hour } = useIndiaTime();
   return (
-    <Card className="lg:col-span-2" delay={0.08}>
+    <Card className="halftone halftone-tl lg:col-span-2" delay={0.08}>
       <p className="label">Local time</p>
-      <p className="mt-auto pt-10 font-display text-7xl leading-none font-extrabold tracking-[-0.05em] tabular-nums">
+      <p className="comic mt-auto pt-10 text-8xl leading-none tabular-nums">
         {hh}
         <span className="animate-pulse text-signal">:</span>
         {mm}
@@ -90,19 +90,19 @@ export default function Bento() {
   const since = 2018;
   return (
     <div className="grid auto-rows-[minmax(14rem,auto)] gap-3 sm:grid-cols-2 lg:grid-cols-6">
-      <Card className="sm:col-span-2 lg:col-span-4 lg:row-span-2">
+      <Card className="halftone sm:col-span-2 lg:col-span-4 lg:row-span-2">
         <p className="label">Right now</p>
         <p className="mt-6 max-w-2xl font-display text-[clamp(2rem,4.4vw,3.8rem)] leading-[0.98] font-bold tracking-[-0.03em]">
-          {now.roles[0].title} at <span className="font-serif font-normal italic text-signal">{now.place}</span>, making
+          {now.roles[0].title} at <span className="brush tracking-normal text-signal">{now.place}</span>, making
           a very big Android app quicker to build.
         </p>
         <div className="mt-auto grid grid-cols-2 gap-6 border-t border-line pt-6">
           <div>
-            <CountUp to={85} suffix="%" className="font-display text-6xl font-extrabold tracking-tighter sm:text-7xl" />
+            <CountUp to={85} suffix="%" className="comic text-6xl sm:text-7xl" />
             <p className="mt-2 text-sm text-muted">less build time after moving app modules into libraries.</p>
           </div>
           <div>
-            <CountUp to={new Date().getFullYear() - since} suffix="+" className="font-display text-6xl font-extrabold tracking-tighter sm:text-7xl" />
+            <CountUp to={new Date().getFullYear() - since} suffix="+" className="comic text-6xl sm:text-7xl" />
             <p className="mt-2 text-sm text-muted">years building Android apps, since my first internship in {since}.</p>
           </div>
         </div>

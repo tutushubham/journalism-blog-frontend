@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { site } from '../config/site.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Clock from './Clock.jsx';
+import FloatingDock from './ui/FloatingDock.jsx';
 import Magnetic from './motion/Magnetic.jsx';
 import Marquee from './motion/Marquee.jsx';
 import { scrollToTop, useLenis } from './motion/SmoothScroll.jsx';
@@ -16,7 +17,7 @@ export default function Footer() {
       <a href={linkedIn} target="_blank" rel="noopener noreferrer" data-cursor="Say hi" className="group block py-10 sm:py-16">
         <Marquee speed={2.4} className="pb-[0.12em] font-display text-[18vw] leading-[1.05] font-extrabold tracking-tighter sm:text-[13vw]">
           <span className="px-[0.15em] transition-colors duration-500 group-hover:text-signal">Let&apos;s talk</span>
-          <span className="px-[0.15em] font-serif font-normal italic text-signal transition-colors duration-500 group-hover:text-fg">
+          <span className="brush ink-shadow-ink px-[0.15em] text-signal transition-colors duration-500 group-hover:text-fg">
             say hello
           </span>
         </Marquee>
@@ -25,16 +26,8 @@ export default function Footer() {
 
       <div className="grid gap-10 px-5 pb-8 sm:px-8 md:grid-cols-12">
         <div className="md:col-span-5">
-          <p className="label mb-3">Elsewhere</p>
-          <ul className="space-y-1">
-            {site.socials.map((s) => (
-              <li key={s.label}>
-                <a href={s.href} target="_blank" rel="noopener noreferrer" className="font-display text-2xl font-semibold tracking-tight hover:text-signal">
-                  <span className="link-line">{s.label}</span> <span aria-hidden="true">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <p className="label mb-4">Elsewhere</p>
+          <FloatingDock items={site.socials} />
         </div>
         <div className="flex flex-col justify-between gap-6 md:col-span-7 md:items-end">
           <Magnetic>
