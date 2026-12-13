@@ -94,7 +94,7 @@ export default function Header() {
         <div className="flex items-start justify-between gap-6 px-5 py-4 sm:px-8 sm:py-5">
           <Link to="/" className="font-display text-lg leading-none font-bold tracking-tight" data-cursor="Home">
             {site.brand}
-            <span className={open ? '' : 'text-signal'}>*</span>
+            <span>*</span>
           </Link>
 
           <Clock className="!text-current hidden lg:block" />

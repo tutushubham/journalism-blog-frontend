@@ -29,17 +29,17 @@ function Preview({ repo }) {
 
   return (
     <motion.div aria-hidden="true" className="pointer-events-none fixed top-0 left-0 z-50" style={{ x, y }}>
-      <AnimatePresence>
+      <AnimatePresence mode="popLayout">
         {repo && (
           <motion.div
             key={repo.id}
-            className="w-72 rounded-2xl bg-signal p-5 text-[#0e0e0c] shadow-2xl"
+            className="w-72 rounded-2xl bg-fg p-5 text-bg shadow-2xl"
             initial={{ opacity: 0, scale: 0.8, rotate: -6 }}
             animate={{ opacity: 1, scale: 1, rotate: -2 }}
-            exit={{ opacity: 0, scale: 0.8, rotate: 4 }}
+            exit={{ opacity: 0, scale: 0.8, rotate: 4, transition: { duration: 0.15 } }}
             transition={{ duration: 0.35, ease }}
           >
-            <p className="font-mono text-[0.65rem] uppercase tracking-[0.14em]">{repo.language || 'Project'}</p>
+            <p className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-signal">{repo.language || 'Project'}</p>
             <p className="mt-3 font-serif text-xl leading-snug italic">{repo.description || 'Open the code on GitHub.'}</p>
           </motion.div>
         )}
@@ -109,6 +109,14 @@ export default function Work() {
       });
     return () => ctrl.abort();
   }, []);
+
+  // Scrolling moves the list under a still mouse without a leave event, so hide the card then.
+  useEffect(() => {
+    if (!hovered) return undefined;
+    const hide = () => setHovered(null);
+    window.addEventListener('scroll', hide, { passive: true, once: true });
+    return () => window.removeEventListener('scroll', hide);
+  }, [hovered]);
 
   return (
     <section id="work" aria-labelledby="work-heading" className="scroll-mt-24">

@@ -36,13 +36,13 @@ export default function Cursor() {
   return (
     <motion.div
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 z-[80] flex items-center justify-center rounded-full bg-[#efebe3] mix-blend-difference"
+      className={`pointer-events-none fixed top-0 left-0 z-[80] flex items-center justify-center rounded-full ${hover.label ? 'bg-fg' : 'bg-[#efebe3] mix-blend-difference'}`}
       style={{ x: sx, y: sy, translateX: '-50%', translateY: '-50%' }}
       animate={{ width: size, height: size }}
       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
     >
       {hover.label && (
-        <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-[#0e0e0c]">{hover.label}</span>
+        <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-bg">{hover.label}</span>
       )}
     </motion.div>
   );

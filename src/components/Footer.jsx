@@ -14,7 +14,7 @@ export default function Footer() {
   return (
     <footer className="relative mt-32 overflow-hidden border-t border-line">
       <a href={linkedIn} target="_blank" rel="noopener noreferrer" data-cursor="Say hi" className="group block py-10 sm:py-16">
-        <Marquee speed={2.4} className="font-display text-[18vw] leading-none font-extrabold tracking-tighter sm:text-[13vw]">
+        <Marquee speed={2.4} className="pb-[0.12em] font-display text-[18vw] leading-[1.05] font-extrabold tracking-tighter sm:text-[13vw]">
           <span className="px-[0.15em] transition-colors duration-500 group-hover:text-signal">Let&apos;s talk</span>
           <span className="px-[0.15em] font-serif font-normal italic text-signal transition-colors duration-500 group-hover:text-fg">
             say hello

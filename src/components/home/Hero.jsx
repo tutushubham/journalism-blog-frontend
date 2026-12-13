@@ -74,7 +74,7 @@ export default function Hero() {
 
       <motion.div style={{ y, opacity: fade }} className="will-change-transform">
         <h1 aria-label={site.name} className="font-display leading-[0.8] font-extrabold tracking-[-0.055em]">
-          <span aria-hidden="true" className="flex items-end gap-[0.25em] text-[clamp(3.4rem,12.2vw,15rem)]">
+          <span aria-hidden="true" className="flex items-end gap-[0.25em] text-[min(calc((100vw-2.5rem)*0.148),17rem)] sm:text-[min(calc((100vw-4rem)*0.148),17rem)]">
             <SplitText text={first} by="char" play={ready} delay={0.05} />
             <motion.span
               className="mb-[0.12em] font-serif text-[0.26em] font-normal tracking-normal italic text-muted"
@@ -85,7 +85,7 @@ export default function Hero() {
               ({site.nickname})
             </motion.span>
           </span>
-          <span aria-hidden="true" className="block text-[clamp(3.4rem,12.2vw,15rem)]">
+          <span aria-hidden="true" className="block text-[min(calc((100vw-2.5rem)*0.148),17rem)] sm:text-[min(calc((100vw-4rem)*0.148),17rem)]">
             <SplitText text={last} by="char" play={ready} delay={0.25} stagger={0.03} />
           </span>
         </h1>

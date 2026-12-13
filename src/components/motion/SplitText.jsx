@@ -25,7 +25,7 @@ export default function SplitText({
   const piece = (content, key) => {
     const n = i++;
     return (
-      <span key={key} className="inline-block overflow-hidden pb-[0.08em] -mb-[0.08em] align-bottom">
+      <span key={key} className="inline-block overflow-hidden pb-[0.2em] -mb-[0.2em] align-bottom">
         <motion.span
           className="inline-block will-change-transform"
           variants={{
