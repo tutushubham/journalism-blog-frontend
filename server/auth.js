@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { query } from './db.js';
 import { HttpError } from './validate.js';
 
-const TOKEN_TTL = '7d';
+export const TOKEN_TTL = '1d';
 
 function secret() {
   const value = process.env.JWT_SECRET;

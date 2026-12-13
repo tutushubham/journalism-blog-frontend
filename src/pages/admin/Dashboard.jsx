@@ -54,7 +54,10 @@ export default function Dashboard() {
             </p>
           )}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/admin/factory" className="link-line mr-2 text-sm">
+            Factory
+          </Link>
           <Link to="/admin/life" className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold">
             Edit Life page
           </Link>

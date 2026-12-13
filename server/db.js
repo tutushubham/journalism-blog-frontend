@@ -55,6 +55,12 @@ const SCHEMA = `
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
 
+  CREATE TABLE IF NOT EXISTS login_attempts (
+    key TEXT NOT NULL,
+    at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_login_attempts_key ON login_attempts (key);
   CREATE INDEX IF NOT EXISTS idx_posts_published ON posts (published, published_at DESC);
   CREATE INDEX IF NOT EXISTS idx_posts_tags ON posts USING GIN (tags);
 `;
