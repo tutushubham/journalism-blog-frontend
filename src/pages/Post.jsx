@@ -1,0 +1,98 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { motion, useScroll, useSpring } from 'motion/react';
+import SplitText from '../components/motion/SplitText.jsx';
+import Reveal from '../components/motion/Reveal.jsx';
+import Spinner from '../components/Spinner.jsx';
+import { formatDate } from '../components/PostCard.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { api } from '../lib/api.js';
+import { readingMinutes, renderMarkdown } from '../lib/markdown.js';
+import { useDocumentTitle } from '../lib/useDocumentTitle.js';
+import NotFound from './NotFound.jsx';
+
+export default function Post() {
+  const { slug } = useParams();
+  const { user } = useAuth();
+  const [result, setResult] = useState({ slug: null });
+  const state = result.slug === slug ? result : { status: 'loading' };
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    api(`/posts/${encodeURIComponent(slug)}`, { signal: ctrl.signal })
+      .then(({ post }) => setResult({ slug, status: 'ready', post }))
+      .catch((err) => {
+        if (err.name !== 'AbortError') setResult({ slug, status: 'error', code: err.status, message: err.message });
+      });
+    return () => ctrl.abort();
+  }, [slug]);
+
+  const post = state.post;
+  useDocumentTitle(post?.title);
+  const html = useMemo(() => (post ? renderMarkdown(post.body) : ''), [post]);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
+
+  if (state.status === 'loading') return <Spinner full />;
+  if (state.status === 'error') {
+    if (state.code === 404) return <NotFound />;
+    return <p className="py-20 text-muted">{state.message}</p>;
+  }
+
+  return (
+    <article className="mx-auto max-w-3xl pt-10 sm:pt-16">
+      <motion.div aria-hidden="true" className="fixed inset-x-0 top-0 z-[59] h-1 origin-left bg-signal" style={{ scaleX: progress }} />
+      <Link to="/blog" className="label link-line !text-fg">
+        ← All posts
+      </Link>
+      {!post.published && (
+        <p className="mt-6 rounded-2xl border border-signal px-4 py-2 text-sm">This is a draft. Only you can see it.</p>
+      )}
+      <header className="mt-10 mb-12">
+        <p className="label flex flex-wrap items-center gap-x-3">
+          {post.publishedAt && <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>}
+          <span aria-hidden="true">·</span>
+          <span>{readingMinutes(post.body)} min read</span>
+          {user && (
+            <>
+              <span aria-hidden="true">·</span>
+              <Link to={`/admin/edit/${post.id}`} className="link-line text-signal">
+                Edit
+              </Link>
+            </>
+          )}
+        </p>
+        <SplitText
+          as="h1"
+          text={post.title}
+          className="mt-5 block font-display text-[clamp(2.4rem,6.5vw,5rem)] leading-[0.95] font-extrabold tracking-[-0.04em]"
+        />
+        {post.excerpt && (
+          <Reveal delay={0.3} as="p" className="mt-6 font-serif text-2xl leading-snug italic text-muted">
+            {post.excerpt}
+          </Reveal>
+        )}
+      </header>
+      {post.coverUrl && (
+        <Reveal>
+          <img src={post.coverUrl} alt="" className="mb-12 w-full rounded-3xl object-cover" />
+        </Reveal>
+      )}
+      <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+      {post.tags?.length > 0 && (
+        <ul className="mt-16 flex flex-wrap gap-2 border-t border-line pt-6">
+          {post.tags.map((t) => (
+            <li key={t}>
+              <Link
+                to={`/blog/tag/${encodeURIComponent(t)}`}
+                className="inline-block rounded-full border border-line px-4 py-1.5 font-mono text-xs text-muted transition-colors hover:border-signal hover:text-fg"
+              >
+                #{t}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
+  );
+}

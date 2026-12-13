@@ -1,323 +1,175 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-/* Custom base styles */
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
-  
-  body {
-    font-family: 'Inter', system-ui, sans-serif;
-    line-height: 1.6;
-    color: #374151;
-    background-color: #ffffff;
-    transition: background-color 0.3s ease, color 0.3s ease;
-  }
+@custom-variant dark (&:where(.dark, .dark *));
 
-  .dark body {
-    background-color: #1f2937;
-    color: #f9fafb;
-  }
+/*
+  Two colours and one signal colour. Ink and paper swap places between dark and light,
+  so every page works in both without separate styles.
+*/
+:root {
+  --bg: #efebe3;
+  --fg: #0e0e0c;
+  --muted: #5d5a53;
+  --line: rgb(14 14 12 / 0.14);
+  --card: #e6e1d6;
+  --signal: #ff4d1c;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-  /* Dark mode utility classes */
-  .dark .bg-white {
-    background-color: #374151 !important;
-  }
+.dark {
+  --bg: #0e0e0c;
+  --fg: #efebe3;
+  --muted: #9a968c;
+  --line: rgb(239 235 227 / 0.14);
+  --card: #171714;
+}
 
-  .dark .bg-gray-50 {
-    background-color: #1f2937 !important;
-  }
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-card: var(--card);
+  --color-signal: var(--signal);
+}
 
-  .dark .bg-cream-50 {
-    background-color: #1f2937 !important;
-  }
+@theme {
+  --font-sans: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --color-accent-300: #ff9a7a;
+  --color-accent-400: #ff6e45;
+  --color-accent-500: #ff4d1c;
+  --color-accent-600: #e63c0d;
+}
 
-  .dark .bg-cream-100 {
-    background-color: #374151 !important;
-  }
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
 
-  .dark .bg-cream-200 {
-    background-color: #4b5563 !important;
-  }
+body {
+  @apply bg-bg font-sans text-fg antialiased;
+  font-optical-sizing: auto;
+  overflow-x: clip;
+}
 
-  .dark .text-gray-900 {
-    color: #f9fafb !important;
-  }
+::selection {
+  background: var(--signal);
+  color: #0e0e0c;
+}
 
-  .dark .text-gray-700 {
-    color: #d1d5db !important;
-  }
+:focus-visible {
+  @apply outline-2 outline-offset-4 outline-signal;
+}
 
-  .dark .text-gray-600 {
-    color: #9ca3af !important;
-  }
+/* Lenis smooth scrolling, as its docs recommend. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
 
-  .dark .border-gray-200 {
-    border-color: #4b5563 !important;
-  }
+/* Film grain over everything. Pure CSS, no image request. */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
 
-  .dark .border-warm-300 {
-    border-color: #6b7280 !important;
-  }
+/* Small mono labels used across the site. */
+.label {
+  @apply font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted;
+}
 
-  /* Additional dark mode fixes */
-  .dark .bg-warm-100 {
-    background-color: #374151 !important;
-  }
+/* Underline that draws itself on hover. */
+.link-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ease-out);
+}
+.link-line:hover,
+.link-line:focus-visible {
+  background-size: 100% 1px;
+}
 
-  .dark .bg-warm-200 {
-    background-color: #4b5563 !important;
+@media (prefers-reduced-motion: reduce) {
+  .grain::after {
+    animation: none;
   }
-
-  .dark .text-gray-500 {
-    color: #9ca3af !important;
-  }
-
-  .dark .text-gray-800 {
-    color: #e5e7eb !important;
-  }
-
-  .dark .bg-gray-100 {
-    background-color: #4b5563 !important;
-  }
-
-  .dark .border-gray-100 {
-    border-color: #4b5563 !important;
-  }
-
-  /* Dark mode button fixes */
-  .dark .btn-primary {
-    background-color: #ea580c !important;
-    color: white !important;
-  }
-
-  .dark .btn-primary:hover {
-    background-color: #c2410c !important;
-  }
-
-  /* Newsletter section dark mode */
-  .dark .input {
-    background-color: #374151 !important;
-    border-color: #4b5563 !important;
-    color: #f9fafb !important;
-  }
-
-  .dark .input::placeholder {
-    color: #9ca3af !important;
-  }
-
-  /* Form elements dark mode */
-  .dark .textarea {
-    background-color: #374151 !important;
-    border-color: #4b5563 !important;
-    color: #f9fafb !important;
-  }
-
-  .dark .textarea::placeholder {
-    color: #9ca3af !important;
-  }
-
-  /* Writing tips and filter sections dark mode */
-  .dark .bg-primary-50 {
-    background-color: #4b5563 !important;
-  }
-
-  .dark select {
-    background-color: #374151 !important;
-    border-color: #4b5563 !important;
-    color: #f9fafb !important;
-  }
-
-  .dark select option {
-    background-color: #374151 !important;
-    color: #f9fafb !important;
-  }
-
-  /* Connect section buttons dark mode */
-  .dark .bg-white.hover\:bg-gray-50:hover {
-    background-color: #4b5563 !important;
-  }
-
-  .dark .border-primary-600 {
-    border-color: #ea580c !important;
-  }
-
-  .dark .text-primary-600 {
-    color: #fb923c !important;
-  }
-  
-  /* Custom scrollbar */
-  ::-webkit-scrollbar {
-    width: 8px;
-  }
-  
-  ::-webkit-scrollbar-track {
-    background: #f1f5f9;
-  }
-  
-  ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 4px;
-  }
-  
-  ::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-/* Custom component styles */
-@layer components {
-  .btn {
-    @apply px-4 py-2 rounded-md font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
-  }
-  
-  .btn-primary {
-    @apply btn bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
-  }
-  
-  .btn-secondary {
-    @apply btn bg-gray-200 text-gray-800 hover:bg-gray-300 focus:ring-gray-500;
-  }
-  
-  .btn-outline {
-    @apply btn border-2 border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50 focus:ring-gray-500;
-  }
-  
-  .btn-danger {
-    @apply btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500;
-  }
-  
-  .input {
-    @apply w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500;
-  }
-  
-  .textarea {
-    @apply input resize-y min-h-[100px];
-  }
-  
-  .card {
-    @apply bg-white rounded-lg shadow-md border border-gray-200;
-  }
-  
-  .card-hover {
-    @apply card transition-shadow duration-200 hover:shadow-lg;
-  }
-  
-  /* Article content styles */
-  .prose {
-    @apply max-w-none;
-  }
-  
-  .prose h1 {
-    @apply text-3xl font-bold text-gray-900 mb-4;
-  }
-  
-  .prose h2 {
-    @apply text-2xl font-semibold text-gray-900 mb-3 mt-8;
-  }
-  
-  .prose h3 {
-    @apply text-xl font-semibold text-gray-900 mb-2 mt-6;
-  }
-  
-  .prose p {
-    @apply mb-4 leading-relaxed;
-  }
-  
-  .prose ul, .prose ol {
-    @apply mb-4 pl-6;
-  }
-  
-  .prose li {
-    @apply mb-2;
-  }
-  
-  .prose blockquote {
-    @apply border-l-4 border-primary-500 pl-4 italic text-gray-700 my-6;
-  }
-  
-  .prose code {
-    @apply bg-gray-100 text-red-600 px-1 py-0.5 rounded text-sm;
-  }
-  
-  .prose pre {
-    @apply bg-gray-900 text-gray-100 p-4 rounded-md overflow-x-auto mb-4;
-  }
-  
-  .prose pre code {
-    @apply bg-transparent text-gray-100 p-0;
-  }
-  
-  .prose a {
-    @apply text-primary-600 hover:text-primary-800 underline;
-  }
-  
-  .prose img {
-    @apply rounded-lg shadow-md my-6;
-  }
+/* Styles for rendered Markdown in posts and the editor preview. */
+.prose {
+  @apply text-[1.08rem] leading-8 text-fg/85;
 }
-
-/* Utility classes */
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  
-  .animation-delay-200 {
-    animation-delay: 200ms;
-  }
-  
-  .animation-delay-400 {
-    animation-delay: 400ms;
-  }
-  
-  .animation-delay-600 {
-    animation-delay: 600ms;
-  }
+.prose > * + * {
+  @apply mt-5;
 }
-
-/* Loading animations */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  @apply font-display font-semibold tracking-tight text-fg;
 }
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
+.prose h1 { @apply mt-12 text-3xl; }
+.prose h2 { @apply mt-12 text-2xl; }
+.prose h3 { @apply mt-8 text-xl; }
+.prose a {
+  @apply font-medium text-signal underline decoration-signal/40 underline-offset-4 hover:decoration-signal;
 }
-
-.animate-fadeIn {
-  animation: fadeIn 0.5s ease-out;
+.prose ul { @apply list-disc pl-6; }
+.prose ol { @apply list-decimal pl-6; }
+.prose li + li { @apply mt-2; }
+.prose blockquote {
+  @apply border-l-2 border-signal pl-5 font-serif text-2xl italic leading-snug text-fg;
 }
-
-.animate-pulse {
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+.prose code {
+  @apply rounded bg-card px-1.5 py-0.5 font-mono text-[0.85em] text-fg;
 }
-
-/* Mobile-first responsive adjustments */
-@media (max-width: 640px) {
-  .prose h1 {
-    @apply text-2xl;
-  }
-  
-  .prose h2 {
-    @apply text-xl;
-  }
-  
-  .prose h3 {
-    @apply text-lg;
-  }
-} 
+.prose pre {
+  @apply overflow-x-auto rounded-xl border border-line bg-card p-4 text-sm leading-6 text-fg;
+}
+.prose pre code {
+  @apply bg-transparent p-0 text-inherit;
+}
+.prose img {
+  @apply rounded-xl;
+}
+.prose hr {
+  @apply my-12 border-line;
+}
+.prose table {
+  @apply w-full border-collapse text-sm;
+}
+.prose th,
+.prose td {
+  @apply border border-line px-3 py-2 text-left;
+}
