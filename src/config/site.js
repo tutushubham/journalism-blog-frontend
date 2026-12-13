@@ -2,14 +2,13 @@
 // Only facts you've shared publicly are filled in. Lines marked TODO are yours to write.
 
 export const site = {
-  // TODO: swap in the name you pick for the site.
   brand: 'tutushubham',
   name: 'Shubham Bhattacharyya',
   nickname: 'Tutu',
-  role: 'Android engineer',
+  role: 'Senior Android engineer',
   tagline: 'Techie, runner, trekker and guitarist.',
   intro:
-    'I build Android apps for a living, and spend the rest of my time running, trekking in the Himalayas, playing guitar and photographing food.',
+    'I build Android apps at MakeMyTrip, mostly in Kotlin, Jetpack Compose and Gradle. The rest of my time goes to running, trekking in the Himalayas, playing guitar and photographing food.',
   // Used for links and the page footer. No phone number or date of birth on purpose.
   github: 'tutushubham',
   socials: [
@@ -30,12 +29,39 @@ export const sections = [
 ];
 
 export const about = {
-  now: [
-    { title: 'Android engineer', place: 'MakeMyTrip' },
-    // TODO: add earlier roles here, newest first, e.g. { title: '...', place: '...', years: '2021 to 2023' }.
+  // Newest first. Taken from LinkedIn.
+  work: [
+    {
+      place: 'MakeMyTrip',
+      years: 'Jun 2021 to now',
+      roles: [
+        { title: 'Senior Software Engineer II', years: 'Jan 2026 to now' },
+        { title: 'Senior Software Engineer I', years: 'Jan 2024 to Dec 2025' },
+        { title: 'Software Engineer', years: 'Jun 2021 to Dec 2023' },
+      ],
+      highlights: [
+        'Published app modules as libraries, cutting build time by 85%.',
+        'Split the app into feature and utility modules.',
+        'Ran the MyBiz Android app, the B2B side of MakeMyTrip, on my own.',
+        'Designed the MakeMyTrip home page for the Gulf countries.',
+      ],
+    },
+    { place: 'Goibibo', years: 'May 2020 to Aug 2020', roles: [{ title: 'Android developer intern, Flights team' }] },
+    { place: 'Boozingo', years: 'May 2020 to Aug 2020', roles: [{ title: 'Android lead' }] },
+    { place: 'Zoudiy', years: 'Mar 2020 to May 2020', roles: [{ title: 'Android lead' }] },
+    { place: 'Vaidik Technologies', years: 'Jun 2019 to Oct 2019', roles: [{ title: 'Senior Android developer intern' }] },
+    { place: 'Gravit InfoSystems', years: 'Sep 2018 to Nov 2018', roles: [{ title: 'Android developer intern' }] },
   ],
-  education: [{ title: 'IIIT Gwalior', detail: '' /* TODO: degree and years */ }],
-  skills: ['Android', 'Kotlin', 'Java', 'React Native', 'React', 'Unity'],
+  community: [
+    { title: 'Co-organizer', place: 'Google Developer Group Gwalior', years: '2019 to 2020' },
+    { title: 'President', place: 'Innovation Cell, IIIT Gwalior', years: '2019' },
+    { title: 'Vice president', place: 'Student Activity Council, IIIT Gwalior', years: '2019 to 2020' },
+  ],
+  education: [
+    { title: 'ABV-IIITM Gwalior', detail: 'Integrated B.Tech and M.Tech, Information Technology', years: '2016 to 2021' },
+    { title: 'The Army Public School', detail: 'Senior secondary, science', years: '2009 to 2016' },
+  ],
+  skills: ['Android', 'Kotlin', 'Jetpack Compose', 'Gradle', 'Java', 'Firebase', 'React Native', 'Unity', 'AR/VR'],
 };
 
 // Shown on the Life page. Each block links to where that part of your life already lives.

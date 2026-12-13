@@ -20,17 +20,30 @@ export default function About() {
       </PageHeader>
 
       <Block title="Work">
-        <ul className="space-y-3">
-          {about.now.map((r) => (
-            <li key={`${r.title}-${r.place}`}>
-              <p className="font-medium text-stone-900 dark:text-stone-100">{r.title}</p>
-              <p className="text-stone-600 dark:text-stone-400">
-                {r.place}
-                {r.years ? ` · ${r.years}` : ''}
+        <ol className="space-y-6">
+          {about.work.map((job) => (
+            <li key={job.place}>
+              <p className="font-medium text-stone-900 dark:text-stone-100">
+                {job.place} <span className="font-normal text-stone-500">· {job.years}</span>
               </p>
+              <ul className="mt-1 space-y-0.5">
+                {job.roles.map((r) => (
+                  <li key={r.title} className="text-stone-600 dark:text-stone-400">
+                    {r.title}
+                    {r.years && <span className="text-stone-500"> · {r.years}</span>}
+                  </li>
+                ))}
+              </ul>
+              {job.highlights && (
+                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-stone-600 dark:text-stone-400">
+                  {job.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
-        </ul>
+        </ol>
       </Block>
 
       <Block title="Education">
@@ -38,7 +51,23 @@ export default function About() {
           {about.education.map((e) => (
             <li key={e.title}>
               <p className="font-medium text-stone-900 dark:text-stone-100">{e.title}</p>
-              {e.detail && <p className="text-stone-600 dark:text-stone-400">{e.detail}</p>}
+              <p className="text-stone-600 dark:text-stone-400">
+                {e.detail}
+                {e.years && <span className="text-stone-500"> · {e.years}</span>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </Block>
+
+      <Block title="Community">
+        <ul className="space-y-3">
+          {about.community.map((c) => (
+            <li key={`${c.title}-${c.place}`}>
+              <p className="font-medium text-stone-900 dark:text-stone-100">{c.title}</p>
+              <p className="text-stone-600 dark:text-stone-400">
+                {c.place} <span className="text-stone-500">· {c.years}</span>
+              </p>
             </li>
           ))}
         </ul>
