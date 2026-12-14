@@ -87,23 +87,22 @@ function LatestPost() {
 
 export default function Bento() {
   const now = about.work[0];
-  const since = 2018;
   return (
     <div className="grid auto-rows-[minmax(14rem,auto)] gap-3 sm:grid-cols-2 lg:grid-cols-6">
       <Card className="halftone sm:col-span-2 lg:col-span-4 lg:row-span-2">
         <p className="label">Right now</p>
         <p className="mt-6 max-w-2xl font-display text-[clamp(2rem,4.4vw,3.8rem)] leading-[0.98] font-bold tracking-[-0.03em]">
-          {now.roles[0].title} at <span className="brush tracking-normal text-signal">{now.place}</span>, making
-          a very big Android app quicker to build.
+          {now.roles[0].title} at <span className="brush tracking-normal text-signal">{now.place}</span>, running
+          the shared Android platform behind the MakeMyTrip and Goibibo apps.
         </p>
         <div className="mt-auto grid grid-cols-2 gap-6 border-t border-line pt-6">
           <div>
-            <CountUp to={85} suffix="%" className="comic text-6xl sm:text-7xl" />
-            <p className="mt-2 text-sm text-muted">less build time after moving app modules into libraries.</p>
+            <CountUp to={10} suffix=" min" className="comic text-6xl sm:text-7xl" />
+            <p className="mt-2 text-sm text-muted">builds, down from over an hour, with Gradle plugins and CI/CD.</p>
           </div>
           <div>
-            <CountUp to={new Date().getFullYear() - since} suffix="+" className="comic text-6xl sm:text-7xl" />
-            <p className="mt-2 text-sm text-muted">years building Android apps, since my first internship in {since}.</p>
+            <CountUp to={new Date().getFullYear() - about.since} suffix="+" className="comic text-6xl sm:text-7xl" />
+            <p className="mt-2 text-sm text-muted">years building Android apps, since my first internship in {about.since}.</p>
           </div>
         </div>
       </Card>

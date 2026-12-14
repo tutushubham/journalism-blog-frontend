@@ -8,7 +8,7 @@ import Magnetic from '../motion/Magnetic.jsx';
 import { useLenis } from '../motion/SmoothScroll.jsx';
 import GlowingDots from '../ui/GlowingDots.jsx';
 
-const doing = ['build Android apps', 'run road races', 'trek the Himalayas', 'play guitar', 'photograph food'];
+const doing = ['build Android apps', 'build with AI agents', 'run road races', 'trek the Himalayas', 'play guitar', 'photograph food'];
 
 function Rotator({ play }) {
   const [i, setI] = useState(0);

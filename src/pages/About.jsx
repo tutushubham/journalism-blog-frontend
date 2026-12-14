@@ -21,7 +21,6 @@ function Block({ index, title, children }) {
 
 export default function About() {
   useDocumentTitle('About');
-  const firstYear = 2018;
   return (
     <>
       <PageHeader eyebrow="About" index="01" title={`I'm ${site.nickname}.`}>
@@ -30,10 +29,10 @@ export default function About() {
 
       <Reveal className="mb-20 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
         {[
-          { to: new Date().getFullYear() - firstYear, suffix: '+', text: 'years building Android apps' },
-          { to: 85, suffix: '%', text: 'less build time at MakeMyTrip' },
-          { to: about.work.length, suffix: '', text: "companies I've built Android apps for" },
-          { to: about.community.length, suffix: '', text: 'student and community roles' },
+          { to: new Date().getFullYear() - about.since, suffix: '+', text: 'years building Android apps, since 2018' },
+          { to: 25, suffix: '+', text: 'shared Android libraries used by two apps' },
+          { to: 10, suffix: ' min', text: 'builds, down from over an hour' },
+          { to: 3, suffix: 'x', text: 'faster cold start, 4.5 s to 1.5 s' },
         ].map((s) => (
           <div key={s.text} className="border-t border-fg pt-4">
             <CountUp to={s.to} suffix={s.suffix} className="comic text-6xl sm:text-7xl" />
@@ -54,23 +53,25 @@ export default function About() {
             content: (
               <>
                 <h2 className="font-display text-[clamp(1.8rem,4vw,3rem)] leading-none font-bold tracking-[-0.03em]">{job.place}</h2>
-                <ul className="mt-3 space-y-0.5">
+                <ul className="mt-3 space-y-6">
                   {job.roles.map((r) => (
-                    <li key={r.title} className="font-serif text-xl italic text-muted">
-                      {r.title}
-                      {r.years && <span className="font-mono text-xs not-italic"> · {r.years}</span>}
+                    <li key={r.title}>
+                      <p className="font-serif text-xl italic text-muted">
+                        {r.title}
+                        {r.years && <span className="font-mono text-xs not-italic"> · {r.years}</span>}
+                      </p>
+                      {r.highlights && (
+                        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                          {r.highlights.map((h) => (
+                            <li key={h} className="panel rounded-2xl bg-card p-4 text-sm">
+                              {h}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </li>
                   ))}
                 </ul>
-                {job.highlights && (
-                  <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                    {job.highlights.map((h) => (
-                      <li key={h} className="panel rounded-2xl bg-card p-4 text-sm">
-                        {h}
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </>
             ),
           }))}

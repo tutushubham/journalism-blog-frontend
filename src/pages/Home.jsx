@@ -7,7 +7,7 @@ import Reveal from '../components/motion/Reveal.jsx';
 import ScrollWords from '../components/motion/ScrollWords.jsx';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 
-const band = ['Android', 'Kotlin', 'Jetpack Compose', 'Gradle', 'Running', 'Treks', 'Guitar', 'Food'];
+const band = ['Android', 'Kotlin', 'Jetpack Compose', 'Kotlin Multiplatform', 'AI agents', 'Gradle', 'Running', 'Treks', 'Guitar', 'Food'];
 
 export default function Home() {
   useDocumentTitle();
@@ -34,8 +34,8 @@ export default function Home() {
         </Reveal>
         <ScrollWords
           className="font-display text-[clamp(1.9rem,4.8vw,4.4rem)] leading-[1.05] font-semibold tracking-[-0.03em]"
-          highlight={['MakeMyTrip', 'Himalayan', 'guitar']}
-          text="I'm an Android engineer at MakeMyTrip, mostly in Kotlin and Jetpack Compose. When I'm not shipping, you'll find me out on long runs, on Himalayan trails, or with a guitar in my hands."
+          highlight={['MakeMyTrip', 'agents', 'Himalayan', 'guitar']}
+          text="I'm a senior Android engineer at MakeMyTrip, running the shared platform behind its apps. On the side I build with AI agents and Kotlin Multiplatform. When I'm not shipping, you'll find me out on long runs, on Himalayan trails, or with a guitar in my hands."
         />
       </section>
 

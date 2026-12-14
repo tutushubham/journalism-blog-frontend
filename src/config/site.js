@@ -5,10 +5,10 @@ export const site = {
   brand: 'tutushubham',
   name: 'Shubham Bhattacharyya',
   nickname: 'Tutu',
-  role: 'Senior Android engineer',
+  role: 'Senior Android and platform engineer',
   tagline: 'Techie, runner, trekker and guitarist.',
   intro:
-    'I build Android apps at MakeMyTrip, mostly in Kotlin, Jetpack Compose and Gradle. The rest of my time goes to running, trekking in the Himalayas, playing guitar and photographing food.',
+    'I run the shared Android platform behind the MakeMyTrip and Goibibo apps, and build with AI agents and Kotlin Multiplatform on the side. Away from work: running, Himalayan treks, guitar and food photography.',
   // Used for links and the page footer. No phone number or date of birth on purpose.
   github: 'tutushubham',
   socials: [
@@ -34,16 +34,39 @@ export const about = {
     {
       place: 'MakeMyTrip',
       years: 'Jun 2021 to now',
+      // Described in general terms only: no internal repo or tool names, no unannounced work,
+      // and only numbers that are already on the public resume.
       roles: [
-        { title: 'Senior Software Engineer II', years: 'Jan 2026 to now' },
-        { title: 'Senior Software Engineer I', years: 'Jan 2024 to Dec 2025' },
-        { title: 'Software Engineer', years: 'Jun 2021 to Dec 2023' },
-      ],
-      highlights: [
-        'Published app modules as libraries, cutting build time by 85%.',
-        'Split the app into feature and utility modules.',
-        'Ran the MyBiz Android app, the B2B side of MakeMyTrip, on my own.',
-        'Designed the MakeMyTrip home page for the Gulf countries.',
+        {
+          title: 'Senior Software Engineer II',
+          years: 'Jan 2026 to now',
+          highlights: [
+            "Run the shared Android platform for the MakeMyTrip and Goibibo apps, including SDK 36 and readiness for Android's 16 KB page size.",
+            'Added CI checks that block a pull request when the app or its React Native bundle grows past a set size.',
+            'Added an AI assistant to the release dashboard that answers release questions from team docs (RAG).',
+            'Top 3 in MakeMyTrip internal hackathons, three years running (2024 to 2026).',
+          ],
+        },
+        {
+          title: 'Senior Software Engineer I',
+          years: 'Jan 2024 to Dec 2025',
+          highlights: [
+            'Split the Android app into 25+ shared libraries used by both MakeMyTrip and Goibibo.',
+            'Built Gradle plugins and CI/CD that cut build time from over an hour to 10 minutes.',
+            'Cut APK size from 70 MB to 55 MB and cold start from 4.5 s to 1.5 s with R8 and Baseline Profiles.',
+            'Built a release management dashboard in Node.js, TypeScript and PostgreSQL.',
+          ],
+        },
+        {
+          title: 'Software Engineer',
+          years: 'Jun 2021 to Dec 2023',
+          highlights: [
+            'Owned the MyBiz B2B Android app end to end, from corporate sign-up and SSO to approvals.',
+            'Published app modules as libraries, making builds 85% faster.',
+            'Built login flows and the home page for the Gulf markets.',
+            'Led the Android Centre of Excellence pod in 2023.',
+          ],
+        },
       ],
     },
     { place: 'Goibibo', years: 'May 2020 to Aug 2020', roles: [{ title: 'Android developer intern, Flights team' }] },
@@ -61,7 +84,24 @@ export const about = {
     { title: 'ABV-IIITM Gwalior', detail: 'Integrated B.Tech and M.Tech, Information Technology', years: '2016 to 2021' },
     { title: 'The Army Public School', detail: 'Senior secondary, science', years: '2009 to 2016' },
   ],
-  skills: ['Android', 'Kotlin', 'Jetpack Compose', 'Gradle', 'Java', 'Firebase', 'React Native', 'Unity', 'AR/VR'],
+  // Year of the first Android internship, for the "years" counters.
+  since: 2018,
+  skills: [
+    'Kotlin',
+    'Jetpack Compose',
+    'Kotlin Multiplatform',
+    'Coroutines and Flow',
+    'Hilt',
+    'Gradle',
+    'CI/CD',
+    'Modular architecture',
+    'App performance',
+    'AI agents',
+    'LLMs and RAG',
+    'React Native',
+    'Java',
+    'Firebase',
+  ],
 };
 
 // Shown on the Life page. Each block links to where that part of your life already lives.
@@ -93,11 +133,46 @@ export const life = [
   },
 ];
 
+// Newer work that lives in private repos. Shown on Home and Projects with no link to the code.
+export const privateProjects = [
+  {
+    name: 'AI Android studio',
+    year: 2026,
+    text: 'A multi-agent system on Claude Code that plans, builds, reviews and tests Android apps. A director agent hands work to architect, engineer, reviewer, QA, DevOps and UX agents, with human approval gates on a GitHub project board.',
+    stack: ['AI agents', 'Claude Code', 'GitHub Projects', 'Jenkins'],
+  },
+  {
+    name: 'Android shared libraries',
+    year: 2026,
+    text: 'A modular Kotlin library set (design system, preferences, Glance widgets, haptics, testing) with Gradle convention plugins and per-module versioning.',
+    stack: ['Kotlin', 'Jetpack Compose', 'Gradle'],
+  },
+  {
+    name: 'Phone Optimizer',
+    year: 2026,
+    text: 'An offline device-care Android app built by the AI studio: battery, cache, memory and a home screen widget.',
+    stack: ['Compose', 'Hilt', 'Navigation 3', 'Glance', 'WorkManager'],
+  },
+];
+
+// Friendlier names and descriptions for public repos whose GitHub entry is bare.
+export const repoNotes = {
+  'android-habit-tracker': {
+    title: 'Habit Sheet',
+    description:
+      'An offline-first habit tracker for Android and iOS in Kotlin Multiplatform and Compose Multiplatform, with two-way Google Sheets sync and a home screen widget.',
+  },
+  'lifeos-ai-genai-hackathon': {
+    title: 'LifeOS',
+    description: 'A multi-agent personal assistant on Google ADK and Gemini, deployed on Cloud Run. Built for a GenAI hackathon in 2026.',
+  },
+};
+
 // Repos shown first on the Projects page, in this order. The rest follow by most recent update.
 export const featuredRepos = [
   'Android-Habit-Tracker',
-  'FocusFlow',
   'LifeOS-AI-GenAI-Hackathon',
+  'FocusFlow',
   'WorldOfWars',
   'Unity-AR-GPS-and-Navigation',
   'Android-Zaika-e-Gwalior',
