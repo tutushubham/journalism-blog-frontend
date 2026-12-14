@@ -11,14 +11,21 @@ import { api } from '../lib/api.js';
 import { readingMinutes, renderMarkdown } from '../lib/markdown.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 import NotFound from './NotFound.jsx';
+import { findStaticPost } from '../content/posts.js';
 
 export default function Post() {
   const { slug } = useParams();
   const { user } = useAuth();
+  const staticPost = findStaticPost(slug);
   const [result, setResult] = useState({ slug: null });
-  const state = result.slug === slug ? result : { status: 'loading' };
+  const state = staticPost
+    ? { status: 'ready', post: staticPost }
+    : result.slug === slug
+      ? result
+      : { status: 'loading' };
 
   useEffect(() => {
+    if (findStaticPost(slug)) return undefined;
     const ctrl = new AbortController();
     api(`/posts/${encodeURIComponent(slug)}`, { signal: ctrl.signal })
       .then(({ post }) => setResult({ slug, status: 'ready', post }))
@@ -55,7 +62,7 @@ export default function Post() {
           {post.publishedAt && <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>}
           <span aria-hidden="true">·</span>
           <span>{readingMinutes(post.body)} min read</span>
-          {user && (
+          {user && !post.original && (
             <>
               <span aria-hidden="true">·</span>
               <Link to={`/admin/edit/${post.id}`} className="link-line text-signal">
@@ -75,6 +82,15 @@ export default function Post() {
           </Reveal>
         )}
       </header>
+      {post.original && (
+        <p className="mb-12 rounded-2xl border border-line px-5 py-3 font-serif text-lg italic text-muted">
+          This first appeared on{' '}
+          <a href={post.original.url} target="_blank" rel="noopener noreferrer" className="link-line not-italic text-fg">
+            {post.original.source}
+          </a>{' '}
+          on {formatDate(post.publishedAt)}.
+        </p>
+      )}
       {post.coverUrl && (
         <Reveal>
           <img src={post.coverUrl} alt="" className="mb-12 w-full rounded-3xl object-cover" />
