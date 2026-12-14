@@ -58,7 +58,7 @@ export default function FactoryCard() {
       )}
       {status === 'ready' && (
         <article className="mt-4">
-          <h1 className="pixel text-xl break-words">{card.title}</h1>
+          <h1 className="text-2xl font-bold break-words">{card.title}</h1>
           <p className="mt-2 font-mono text-xs text-muted">
             {[card.status, card.project, card.priority, card.risk && `${card.risk} risk`, card.approval === 'yes' && 'needs approval']
               .filter(Boolean)

@@ -31,7 +31,7 @@ function CardRow({ card, note, status }) {
   return (
     <li className="border-b border-line last:border-b-0">
       <Link to={cardPath(card)} className="block px-4 py-3 hover:bg-signal/5">
-        <p className="text-sm break-words">{card.title}</p>
+        <p className="text-base font-medium break-words">{card.title}</p>
         <p className="mt-1 text-xs text-muted">
           {card.risk && (
             <span className={`mr-2 border px-1 uppercase ${card.risk === 'high' ? 'border-amber-400 text-amber-400' : 'border-line'}`}>
@@ -50,7 +50,7 @@ function Tile({ title, count, tone = '', hazard, empty, children }) {
   return (
     <section className="border border-line bg-card">
       {hazard && <div aria-hidden="true" className="hazard" />}
-      <h2 className={`pixel flex justify-between gap-3 border-b border-line px-4 py-2.5 text-sm ${tone}`}>
+      <h2 className={`flex justify-between gap-3 border-b border-line px-4 py-2.5 text-sm font-bold tracking-wider uppercase ${tone}`}>
         <span>{title}</span>
         {count !== undefined && <span>{count}</span>}
       </h2>
@@ -62,8 +62,8 @@ function Tile({ title, count, tone = '', hazard, empty, children }) {
 function Stat({ value, label, tone = '' }) {
   return (
     <div className="border border-line bg-card p-2 sm:px-4 sm:py-3">
-      <strong className={`pixel block text-2xl leading-tight sm:text-4xl ${tone}`}>{value}</strong>
-      <span className="text-[0.65rem] text-muted sm:text-xs">{label}</span>
+      <strong className={`block text-3xl leading-tight font-bold sm:text-4xl ${tone}`}>{value}</strong>
+      <span className="text-xs text-muted">{label}</span>
     </div>
   );
 }
@@ -78,7 +78,7 @@ function Machine({ project }) {
   return (
     <details className="border border-line bg-card open:col-span-full">
       <summary className="cursor-pointer list-none p-4 hover:bg-signal/5">
-        <h3 className="pixel truncate text-sm">{project.name}</h3>
+        <h3 className="truncate text-base font-bold">{project.name}</h3>
         <div
           role="progressbar"
           aria-label={`${project.name} cards done`}
@@ -184,7 +184,7 @@ function Board({ data, onMerged }) {
             {pulls.map((pull) => (
               <li key={`${pull.repo}#${pull.number}`} className="border-b border-line last:border-b-0">
                 <a href={pull.url} target="_blank" rel="noopener noreferrer" className="block px-4 py-3 hover:bg-signal/5">
-                  <p className="text-sm break-words">{pull.title}</p>
+                  <p className="text-base font-medium break-words">{pull.title}</p>
                   <p className="mt-1 text-xs text-muted">
                     {[
                       `${shortRepo(pull.repo)} #${pull.number}`,
@@ -232,7 +232,7 @@ function Board({ data, onMerged }) {
             type="button"
             aria-pressed={tab === id}
             onClick={() => setTab(id)}
-            className={`pixel min-h-14 text-xs ${tab === id ? 'bg-signal text-bg' : ''}`}
+            className={`min-h-14 text-sm font-bold ${tab === id ? 'bg-signal text-bg' : ''}`}
           >
             {label}
           </button>

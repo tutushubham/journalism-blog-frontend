@@ -5,16 +5,22 @@
 .floor-app {
   --bg: #090d0a;
   --fg: #e9f2e4;
-  --muted: #8c9c85;
+  --muted: #aebca7;
   --line: #263222;
   --card: #10160f;
   --signal: #d4ff3a;
   --color-accent-500: #d4ff3a;
-  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
+  /* One clear sans for everything, a size up; the pixel face is kept for the logo and counters. */
+  --font-mono: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4rem;
   min-height: 100dvh;
   color-scheme: dark;
   color: var(--fg);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   background:
     linear-gradient(rgb(38 50 34 / 0.35) 1px, transparent 1px) 0 0 / 100% 32px,
     var(--bg);
@@ -25,8 +31,13 @@ html:has(.floor-app) {
 .floor-app * {
   border-radius: 0;
 }
+.floor-app .label {
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+}
 .pixel {
   font-family: 'Silkscreen', var(--font-mono);
+  font-synthesis: none;
   text-transform: uppercase;
 }
 .floor-ticker {
