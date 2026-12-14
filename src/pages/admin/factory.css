@@ -1,0 +1,73 @@
+/*
+  Factory Floor: the dashboard's own look, apart from the rest of the site. It re-points the
+  theme variables inside .floor-app, so the shared form controls follow without their own styles.
+*/
+.floor-app {
+  --bg: #090d0a;
+  --fg: #e9f2e4;
+  --muted: #8c9c85;
+  --line: #263222;
+  --card: #10160f;
+  --signal: #d4ff3a;
+  --color-accent-500: #d4ff3a;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
+  min-height: 100dvh;
+  color-scheme: dark;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  background:
+    linear-gradient(rgb(38 50 34 / 0.35) 1px, transparent 1px) 0 0 / 100% 32px,
+    var(--bg);
+}
+html:has(.floor-app) {
+  background: #090d0a;
+}
+.floor-app * {
+  border-radius: 0;
+}
+.pixel {
+  font-family: 'Silkscreen', var(--font-mono);
+  text-transform: uppercase;
+}
+.floor-ticker {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.floor-ticker > div {
+  display: inline-block;
+  animation: floor-ticker 30s linear infinite;
+}
+@keyframes floor-ticker {
+  to { transform: translateX(-50%); }
+}
+.hazard {
+  height: 8px;
+  background: repeating-linear-gradient(135deg, #ff5c47 0 8px, transparent 8px 16px);
+}
+.floor-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(34rem, 100%);
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--fg);
+  background: #0d130c;
+  border: 0;
+  border-left: 2px solid var(--signal);
+}
+.floor-drawer::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+html:has(.floor-drawer[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .floor-ticker > div {
+    animation: none;
+  }
+}

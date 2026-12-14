@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
 import Spinner from '../../components/Spinner.jsx';
 import { api } from '../../lib/api.js';
 import { renderMarkdown } from '../../lib/markdown.js';
-import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
 import CardActions from './CardActions.jsx';
 
 function Markdown({ source }) {
@@ -14,7 +13,15 @@ export default function FactoryCard() {
   const { owner, repo, number } = useParams();
   const path = `/admin/factory/cards/${owner}/${repo}/${number}`;
   const [state, setState] = useState({ status: 'loading' });
-  useDocumentTitle(state.card?.title || 'Card');
+  const reload = useOutletContext();
+  const navigate = useNavigate();
+  const dialog = useRef(null);
+  const close = () => navigate('/admin/factory');
+
+  // A modal dialog traps focus and dims the board behind it.
+  useEffect(() => {
+    if (!dialog.current.open) dialog.current.showModal();
+  }, []);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -29,9 +36,19 @@ export default function FactoryCard() {
   const { status, card, message } = state;
 
   return (
-    <div className="mx-auto max-w-3xl pb-16">
-      <Link to="/admin/factory" className="link-line mt-6 inline-block text-sm">
-        ← Factory
+    <dialog
+      ref={dialog}
+      aria-label={card?.title || 'Card'}
+      className="floor-drawer"
+      // A second Escape closes the dialog without asking, so follow it.
+      onClose={close}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+    >
+      <Link to="/admin/factory" className="inline-block border border-line px-3 py-2 text-xs hover:border-signal">
+        ✕ Close
       </Link>
       {status === 'loading' && <Spinner />}
       {status === 'error' && (
@@ -41,7 +58,7 @@ export default function FactoryCard() {
       )}
       {status === 'ready' && (
         <article className="mt-4">
-          <h1 className="font-display text-3xl font-bold break-words">{card.title}</h1>
+          <h1 className="pixel text-xl break-words">{card.title}</h1>
           <p className="mt-2 font-mono text-xs text-muted">
             {[card.status, card.project, card.priority, card.risk && `${card.risk} risk`, card.approval === 'yes' && 'needs approval']
               .filter(Boolean)
@@ -53,7 +70,15 @@ export default function FactoryCard() {
           <div className="mt-6">
             <Markdown source={card.body} />
           </div>
-          <CardActions key={path} card={card} path={path} onChange={(next) => setState({ status: 'ready', card: next })} />
+          <CardActions
+            key={path}
+            card={card}
+            path={path}
+            onChange={(next) => {
+              setState({ status: 'ready', card: next });
+              reload();
+            }}
+          />
           <h2 className="label mt-10 mb-3">Comments ({card.comments.length})</h2>
           <ul className="space-y-3">
             {card.comments.map((c, i) => (
@@ -67,6 +92,6 @@ export default function FactoryCard() {
           </ul>
         </article>
       )}
-    </div>
+    </dialog>
   );
 }
