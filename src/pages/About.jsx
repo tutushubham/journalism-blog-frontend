@@ -29,7 +29,7 @@ export default function About() {
 
       <Reveal className="mb-20 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
         {[
-          { to: new Date().getFullYear() - about.since, suffix: '+', text: 'years building Android apps at MakeMyTrip' },
+          { to: new Date().getFullYear() - about.since, suffix: '+', text: 'years building Android apps, since 2018' },
           { to: 25, suffix: '+', text: 'shared Android libraries used by two apps' },
           { to: 10, suffix: ' min', text: 'builds, down from over an hour' },
           { to: 3, suffix: 'x', text: 'faster cold start, 4.5 s to 1.5 s' },

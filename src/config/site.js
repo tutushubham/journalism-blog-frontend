@@ -84,8 +84,8 @@ export const about = {
     { title: 'ABV-IIITM Gwalior', detail: 'Integrated B.Tech and M.Tech, Information Technology', years: '2016 to 2021' },
     { title: 'The Army Public School', detail: 'Senior secondary, science', years: '2009 to 2016' },
   ],
-  // Year the first full-time Android job started, for the "years" counters.
-  since: 2021,
+  // Year of the first Android internship, for the "years" counters.
+  since: 2018,
   skills: [
     'Kotlin',
     'Jetpack Compose',
