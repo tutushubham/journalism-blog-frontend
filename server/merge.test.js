@@ -1,10 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from './app.js';
-import { createLimiter } from './limiter.js';
 import { readConfig } from './factory/config.js';
 import { HttpError } from './validate.js';
-import { memoryStore, serve } from './test-helpers.js';
+import { serve } from './test-helpers.js';
 
 const config = readConfig({
   GITHUB_TOKEN: 't',
@@ -39,13 +38,7 @@ async function setup(t, pr, { behindBy = 0, refuse = false } = {}) {
     merged.push(variables);
     return {};
   };
-  const login = async ({ password }) => {
-    if (password !== 'right') throw new HttpError(401, 'no');
-    return { id: 1 };
-  };
   const app = createApp({
-    login,
-    attempts: createLimiter(memoryStore()),
     requireAuth: (req, _res, next) => {
       req.user = { id: 1, email: 'a@b.c' };
       next();
@@ -56,7 +49,7 @@ async function setup(t, pr, { behindBy = 0, refuse = false } = {}) {
   return {
     merged,
     look: (repo = 'me/app') => call(`/api/admin/factory/pulls/${repo}/7`),
-    merge: (body = {}) => call('/api/admin/factory/pulls/me/app/7/merge', { method: 'POST', body: { head: HEAD, password: 'right', ...body } }),
+    merge: (body = {}) => call('/api/admin/factory/pulls/me/app/7/merge', { method: 'POST', body: { head: HEAD, ...body } }),
   };
 }
 
@@ -74,13 +67,6 @@ test('logged-out callers and unlisted repositories are refused', async (t) => {
   assert.equal((await open('/api/admin/factory/pulls/me/app/7/merge', { method: 'POST', body: {} })).status, 401);
   const { look } = await setup(t, pull());
   assert.equal((await look('me/other')).status, 404);
-});
-
-test('the password is asked for and checked', async (t) => {
-  const { merge, merged } = await setup(t, pull());
-  assert.equal((await merge({ password: '' })).status, 403);
-  assert.equal((await merge({ password: 'wrong' })).status, 403);
-  assert.equal(merged.length, 0);
 });
 
 test('a head that moved is refused', async (t) => {

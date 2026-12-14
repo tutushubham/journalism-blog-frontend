@@ -91,14 +91,13 @@ export async function lookAtPull(graphql, config, repo, number) {
   return { repo, number: pr.number, title: pr.title, url: pr.url, head: pr.headRefOid, ...(await judge(graphql, config, found)) };
 }
 
-export async function mergePull(graphql, config, repo, number, { head, password } = {}, confirm) {
+export async function mergePull(graphql, config, repo, number, { head } = {}) {
   const found = await read(graphql, config, repo, number);
   if (head !== found.pr.headRefOid) {
     throw new HttpError(409, 'New commits arrived since you looked. Look again before merging.');
   }
   const { blocker } = await judge(graphql, config, found);
   if (blocker) throw new HttpError(409, blocker);
-  await confirm(password);
   try {
     await graphql(MERGE, { pull: found.pr.id, head });
   } catch {

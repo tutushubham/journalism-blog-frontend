@@ -42,10 +42,7 @@ export function factoryRouter({ config = readConfig(), graphql = config && creat
   router.post('/pulls/:owner/:repo/:number/merge', wrap(async (req, res) => {
     if (!config) throw new HttpError(404, 'Pull request not found.');
     const { owner, repo, number } = req.params;
-    await mergePull(
-      graphql, config, `${owner}/${repo}`, Number(number), req.body || {},
-      (password) => confirm(req, password),
-    );
+    await mergePull(graphql, config, `${owner}/${repo}`, Number(number), req.body || {});
     res.json({ merged: true });
   }));
 

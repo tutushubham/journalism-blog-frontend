@@ -43,7 +43,7 @@ Issue and comment text is shown as sanitised Markdown (`marked` and `DOMPurify`,
 | Reject | Comments `**Owner** Rejected:` and the reason, then moves it to Blocked | A reason is required |
 | Move | Sets the Status column | Done is not offered: closing the issue is what finishes a card |
 | Comment | Adds a comment starting `**Owner**` | |
-| Merge | Squash-merges a pull request | Password again; checks green; no conflicts; branch is in the same repository (no forks); the head commit is the one the owner looked at. Checks green means no failed or running check, plus a successful GitHub Actions run or, while Actions is off, the owner account's comment that `ci/run.ps1` passed at that commit on an up-to-date branch |
+| Merge | Squash-merges a pull request | No password beyond the login (owner, 2026-12-14); checks green; no conflicts; branch is in the same repository (no forks); the head commit is the one the owner looked at. Checks green means no failed or running check, plus a successful GitHub Actions run or, while Actions is off, the owner account's comment that `ci/run.ps1` passed at that commit on an up-to-date branch |
 
 Before any action the server reads the card or pull request again. If a comment posts but the move fails, the page says so, and retrying does not post a second comment.
 
