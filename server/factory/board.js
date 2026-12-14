@@ -118,11 +118,23 @@ async function openPulls(graphql, { repos }) {
 const priorityRank = (card) => card.priority || 'P9';
 const byPriority = (a, b) => priorityRank(a).localeCompare(priorityRank(b)) || a.number - b.number;
 
+const SHIPPED = 6;
+
+// The projects a pull request shows under: the one named after its repository, else those with
+// cards there (the libraries repository holds another project's cards).
+function projectsFor(repo, projects) {
+  const named = projects.find((p) => p.name.toLowerCase() === repo.split('/')[1].toLowerCase());
+  if (named) return [named.name];
+  const withCards = projects.filter((p) => p.repos.includes(repo)).map((p) => p.name);
+  const real = withCards.filter((n) => n !== 'No project');
+  return real.length ? real : withCards;
+}
+
 function byProject(cards) {
   const projects = new Map();
   for (const card of cards) {
     const name = card.project || 'No project';
-    if (!projects.has(name)) projects.set(name, { name, counts: {}, priorities: {}, cards: [] });
+    if (!projects.has(name)) projects.set(name, { name, counts: {}, priorities: {}, cards: [], shipped: [], repos: [] });
     const project = projects.get(name);
     project.counts[card.status] = (project.counts[card.status] || 0) + 1;
     if (card.priority) {
@@ -130,25 +142,26 @@ function byProject(cards) {
       p.total += 1;
       if (card.status === 'Done') p.done += 1;
     }
-    if (card.status !== 'Done') project.cards.push(card);
+    if (card.status === 'Done') project.shipped.push(card);
+    else project.cards.push(card);
+    if (!project.repos.includes(card.repo)) project.repos.push(card.repo);
   }
-  for (const project of projects.values()) project.cards.sort(byPriority);
+  for (const project of projects.values()) {
+    project.cards.sort(byPriority);
+    project.shipped.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).splice(SHIPPED);
+  }
   return [...projects.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function loadOverview(graphql, config) {
   const [cards, pulls] = await Promise.all([allCards(graphql, config), openPulls(graphql, config)]);
   const inStatus = (status) => cards.filter((c) => c.status === status).sort(byPriority);
-  const shipped = cards
-    .filter((c) => c.status === 'Done')
-    .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
-    .slice(0, 6);
+  const projects = byProject(cards);
   return {
-    shipped,
     needsYou: inStatus('Approval Required'),
     blocked: inStatus('Blocked'),
-    pulls,
-    projects: byProject(cards),
+    pulls: pulls.map((p) => ({ ...p, projects: projectsFor(p.repo, projects) })),
+    projects,
   };
 }
 

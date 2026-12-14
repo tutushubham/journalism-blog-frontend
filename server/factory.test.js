@@ -101,7 +101,8 @@ test('the overview pages the board, filters repositories and sorts cards', async
   const { status, body } = await call('/api/admin/factory/overview');
   assert.equal(status, 200);
   assert.deepEqual(body.needsYou.map((c) => [c.number, c.lastComment]), [[1, 'note 1']]);
-  assert.deepEqual(body.shipped.map((c) => c.number).sort(), [4, 5]);
+  assert.deepEqual(body.projects[0].shipped.map((c) => c.number).sort(), [4, 5]);
+  assert.deepEqual(body.projects[0].repos, ['me/app']);
   assert.deepEqual(body.blocked.map((c) => c.number), [2]);
   assert.deepEqual(body.pulls.map((p) => [p.repo, p.number, p.checks, p.head]), [['me/app', 7, 'SUCCESS', 'abc']]);
   const [project] = body.projects;

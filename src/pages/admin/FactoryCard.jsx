@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router';
 import Spinner from '../../components/Spinner.jsx';
 import { api } from '../../lib/api.js';
 import { renderMarkdown } from '../../lib/markdown.js';
@@ -16,7 +16,9 @@ export default function FactoryCard() {
   const reload = useOutletContext();
   const navigate = useNavigate();
   const dialog = useRef(null);
-  const close = () => navigate('/admin/factory');
+  const { search } = useLocation();
+  const back = { pathname: '/admin/factory', search };
+  const close = () => navigate(back);
 
   // A modal dialog traps focus and dims the board behind it.
   useEffect(() => {
@@ -47,7 +49,7 @@ export default function FactoryCard() {
         close();
       }}
     >
-      <Link to="/admin/factory" className="inline-block border border-line px-3 py-2 text-xs hover:border-signal">
+      <Link to={back} className="inline-block border border-line px-3 py-2 text-xs hover:border-signal">
         ✕ Close
       </Link>
       {status === 'loading' && <Spinner />}

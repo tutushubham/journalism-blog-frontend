@@ -1,5 +1,5 @@
-import { Suspense, useCallback, useEffect, useState } from 'react';
-import { Link, Outlet } from 'react-router';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Link, Outlet, useLocation, useSearchParams } from 'react-router';
 import Spinner from '../../components/Spinner.jsx';
 import { api } from '../../lib/api.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
@@ -11,7 +11,7 @@ const PROBLEMS = { FAILURE: 'checks failed', ERROR: 'checks failed', PENDING: 'c
 const TABS = [
   ['move', 'Your move'],
   ['dock', 'Dock'],
-  ['machines', 'Machines'],
+  ['cards', 'Cards'],
 ];
 const SEGMENTS = 20;
 
@@ -28,9 +28,11 @@ const plain = (text) =>
     .trim();
 
 function CardRow({ card, note, status }) {
+  // Keeps the chosen project while the card's panel is open.
+  const { search } = useLocation();
   return (
     <li className="border-b border-line last:border-b-0">
-      <Link to={cardPath(card)} className="block px-4 py-3 hover:bg-signal/5">
+      <Link to={{ pathname: cardPath(card), search }} className="block px-4 py-3 hover:bg-signal/5">
         <p className="text-base font-medium break-words">{card.title}</p>
         <p className="mt-1 text-xs text-muted">
           {card.risk && (
@@ -68,41 +70,140 @@ function Stat({ value, label, tone = '' }) {
   );
 }
 
-function Machine({ project }) {
+const countAll = (project) => Object.values(project.counts).reduce((a, b) => a + b, 0);
+
+function Meter({ name, done }) {
+  return (
+    <div role="progressbar" aria-label={`${name} cards done`} aria-valuenow={done} aria-valuemin={0} aria-valuemax={100} className="flex gap-0.5">
+      {Array.from({ length: SEGMENTS }, (_, i) => (
+        <i key={i} className={`h-5 flex-1 ${i < Math.round((done / 100) * SEGMENTS) ? 'bg-signal' : 'bg-line/60'}`} />
+      ))}
+    </div>
+  );
+}
+
+function Stats({ needsYou, blocked, pulls, done, total }) {
+  return (
+    <div className="grid grid-cols-4 gap-1.5 px-3 sm:gap-3 sm:px-6">
+      <Stat value={needsYou} label="need you" tone="text-signal" />
+      <Stat value={blocked} label="blocked" tone={blocked ? 'text-red-400' : ''} />
+      <Stat value={pulls} label="pull requests" />
+      <Stat
+        value={
+          <>
+            {percent(done, total)}
+            <span className="text-[0.6em]">%</span>
+          </>
+        }
+        label="cards done"
+      />
+    </div>
+  );
+}
+
+function Pulls({ title, pulls, onMerged }) {
+  const [merged, setMerged] = useState('');
+  return (
+    <div className="grid gap-3">
+      {merged && (
+        <p role="status" className="border border-signal px-4 py-2 text-xs text-signal">
+          {merged}
+        </p>
+      )}
+      <Tile title={title} count={pulls.length} empty="No open pull requests.">
+        {pulls.map((pull) => (
+          <li key={`${pull.repo}#${pull.number}`} className="border-b border-line last:border-b-0">
+            <a href={pull.url} target="_blank" rel="noopener noreferrer" className="block px-4 py-3 hover:bg-signal/5">
+              <p className="text-base font-medium break-words">{pull.title}</p>
+              <p className="mt-1 text-xs text-muted">
+                {[
+                  `${shortRepo(pull.repo)} #${pull.number}`,
+                  pull.draft && 'draft',
+                  pull.fork && 'from a fork',
+                  PROBLEMS[pull.checks],
+                  pull.mergeable === 'CONFLICTING' && 'has conflicts',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            </a>
+            <MergePull
+              repo={pull.repo}
+              number={pull.number}
+              onMerged={() => {
+                setMerged(`Merged ${shortRepo(pull.repo)} #${pull.number}.`);
+                onMerged(pull);
+              }}
+            />
+          </li>
+        ))}
+      </Tile>
+    </div>
+  );
+}
+
+// One card per project: what waits there, and the way into its own view.
+function Overview({ data, onMerged }) {
+  const { needsYou, blocked, pulls, projects } = data;
+  const orphans = pulls.filter((p) => !p.projects.length);
+
+  return (
+    <>
+      <Stats
+        needsYou={needsYou.length}
+        blocked={blocked.length}
+        pulls={pulls.length}
+        done={projects.reduce((sum, p) => sum + (p.counts.Done || 0), 0)}
+        total={projects.reduce((sum, p) => sum + countAll(p), 0)}
+      />
+      <ul className="grid gap-3 px-3 pt-3 pb-10 sm:px-6 md:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project) => {
+          const waiting = project.counts['Approval Required'] || 0;
+          const stuck = project.counts.Blocked || 0;
+          const open = pulls.filter((p) => p.projects.includes(project.name)).length;
+          return (
+            <li key={project.name}>
+              <Link to={{ search: `?project=${encodeURIComponent(project.name)}` }} className="block h-full border border-line bg-card p-4 hover:border-signal">
+                <h2 className="mb-3 truncate text-lg font-bold">{project.name}</h2>
+                <Meter name={project.name} done={percent(project.counts.Done || 0, countAll(project))} />
+                <p className="mt-2 text-xs text-muted">
+                  {percent(project.counts.Done || 0, countAll(project))}% done · {project.cards.length} open
+                </p>
+                <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  <span className={waiting ? 'font-bold text-signal' : 'text-muted'}>{waiting} need you</span>
+                  <span className={stuck ? 'font-bold text-red-400' : 'text-muted'}>{stuck} blocked</span>
+                  <span className="text-muted">{open} pull requests</span>
+                </p>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      {orphans.length > 0 && (
+        <div className="px-3 pb-10 sm:px-6">
+          <Pulls title="⇄ Other pull requests" pulls={orphans} onMerged={onMerged} />
+        </div>
+      )}
+    </>
+  );
+}
+
+function OpenCards({ project }) {
   const [column, setColumn] = useState('All');
-  const total = Object.values(project.counts).reduce((a, b) => a + b, 0);
-  const done = percent(project.counts.Done || 0, total);
   const columns = COLUMNS.filter((c) => project.counts[c]);
   const shown = column === 'All' ? project.cards : project.cards.filter((c) => c.status === column);
 
   return (
-    <details className="border border-line bg-card open:col-span-full">
-      <summary className="cursor-pointer list-none p-4 hover:bg-signal/5">
-        <h3 className="truncate text-base font-bold">{project.name}</h3>
-        <div
-          role="progressbar"
-          aria-label={`${project.name} cards done`}
-          aria-valuenow={done}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="mt-3 flex gap-0.5"
-        >
-          {Array.from({ length: SEGMENTS }, (_, i) => (
-            <i key={i} className={`h-5 flex-1 ${i < Math.round((done / 100) * SEGMENTS) ? 'bg-signal' : 'bg-line/60'}`} />
-          ))}
-        </div>
-        <p className="mt-2 text-xs text-muted">
-          {done}% done · {project.cards.length} open
-        </p>
-      </summary>
-      <div className="border-t border-line p-4">
+    <section className="border border-line bg-card">
+      <h2 className="border-b border-line px-4 py-2.5 text-sm font-bold tracking-wider uppercase">All open cards</h2>
+      <div className="p-4">
         <p className="text-xs text-muted">
           {['P1', 'P2', 'P3']
             .filter((p) => project.priorities[p])
             .map((p) => `${p}: ${project.priorities[p].done} of ${project.priorities[p].total} done`)
             .join(' · ')}
         </p>
-        <div role="group" aria-label={`Filter ${project.name} by column`} className="mt-3 flex flex-wrap gap-2">
+        <div role="group" aria-label="Filter by column" className="mt-3 flex flex-wrap gap-2">
           {['All', ...columns].map((c) => (
             <button
               key={c}
@@ -116,49 +217,28 @@ function Machine({ project }) {
             </button>
           ))}
         </div>
-        <ul className="mt-3 grid gap-x-4 md:grid-cols-2 xl:grid-cols-3">
-          {shown.map((card) => (
-            <CardRow key={`${card.repo}#${card.number}`} card={card} status />
-          ))}
-        </ul>
       </div>
-    </details>
+      <ul className="grid gap-x-4 md:grid-cols-2 xl:grid-cols-3">
+        {shown.map((card) => (
+          <CardRow key={`${card.repo}#${card.number}`} card={card} status />
+        ))}
+      </ul>
+    </section>
   );
 }
 
-function Board({ data, onMerged }) {
+function ProjectView({ data, project, onMerged }) {
   const [tab, setTab] = useState('move');
-  const [merged, setMerged] = useState('');
-  const { needsYou, blocked, pulls, shipped, projects } = data;
-
-  const total = (status) => projects.reduce((sum, p) => sum + (status ? p.counts[status] || 0 : Object.values(p.counts).reduce((a, b) => a + b, 0)), 0);
-  const ticker = `● ${needsYou.length} waiting for you ● ${blocked.length} blocked ● ${pulls.length} open pull requests ● ${total('Done')} cards shipped `.repeat(4);
+  const mine = (cards) => cards.filter((c) => (c.project || 'No project') === project.name);
+  const needsYou = mine(data.needsYou);
+  const blocked = mine(data.blocked);
+  const pulls = data.pulls.filter((p) => p.projects.includes(project.name));
   // Phones show one tab at a time; wider screens show everything.
   const onTab = (id) => (tab === id ? '' : 'max-md:hidden');
 
   return (
     <>
-      <div aria-hidden="true" className="floor-ticker bg-signal py-1 text-xs font-bold text-bg uppercase">
-        <div>
-          {ticker}
-          {ticker}
-        </div>
-      </div>
-      <Header />
-      <div className="grid grid-cols-4 gap-1.5 px-3 sm:gap-3 sm:px-6">
-        <Stat value={needsYou.length} label="need you" tone="text-signal" />
-        <Stat value={blocked.length} label="blocked" tone={blocked.length ? 'text-red-400' : ''} />
-        <Stat value={pulls.length} label="pull requests" />
-        <Stat
-          value={
-            <>
-              {percent(total('Done'), total())}
-              <span className="font-mono text-[0.6em]">%</span>
-            </>
-          }
-          label="cards done"
-        />
-      </div>
+      <Stats needsYou={needsYou.length} blocked={blocked.length} pulls={pulls.length} done={project.counts.Done || 0} total={countAll(project)} />
 
       <div className="grid items-start gap-3 px-3 pt-3 pb-28 sm:px-6 md:grid-cols-2 md:pb-10 lg:grid-cols-[1.15fr_1.15fr_0.9fr]">
         <div className={`grid gap-3 ${onTab('move')}`}>
@@ -174,54 +254,20 @@ function Board({ data, onMerged }) {
           </Tile>
         </div>
 
-        <div className={`grid gap-3 ${onTab('dock')}`}>
-          {merged && (
-            <p role="status" className="border border-signal px-4 py-2 text-xs text-signal">
-              {merged}
-            </p>
-          )}
-          <Tile title="⇄ Loading dock" count={pulls.length} empty="No open pull requests.">
-            {pulls.map((pull) => (
-              <li key={`${pull.repo}#${pull.number}`} className="border-b border-line last:border-b-0">
-                <a href={pull.url} target="_blank" rel="noopener noreferrer" className="block px-4 py-3 hover:bg-signal/5">
-                  <p className="text-base font-medium break-words">{pull.title}</p>
-                  <p className="mt-1 text-xs text-muted">
-                    {[
-                      `${shortRepo(pull.repo)} #${pull.number}`,
-                      pull.draft && 'draft',
-                      pull.fork && 'from a fork',
-                      PROBLEMS[pull.checks],
-                      pull.mergeable === 'CONFLICTING' && 'has conflicts',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                </a>
-                <MergePull
-                  repo={pull.repo}
-                  number={pull.number}
-                  onMerged={() => {
-                    setMerged(`Merged ${shortRepo(pull.repo)} #${pull.number}.`);
-                    onMerged(pull);
-                  }}
-                />
-              </li>
-            ))}
-          </Tile>
+        <div className={onTab('dock')}>
+          <Pulls title="⇄ Loading dock" pulls={pulls} onMerged={onMerged} />
         </div>
 
-        <div className={`max-lg:col-span-full ${onTab('machines')}`}>
-          <Tile title="Last shipped" count={shipped.length} empty="Nothing shipped yet.">
-            {shipped.map((card) => (
+        <div className={`max-lg:col-span-full ${onTab('cards')}`}>
+          <Tile title="Last shipped" count={project.shipped.length} empty="Nothing shipped yet.">
+            {project.shipped.map((card) => (
               <CardRow key={`${card.repo}#${card.number}`} card={card} />
             ))}
           </Tile>
         </div>
 
-        <div className={`col-span-full grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3 ${onTab('machines')}`}>
-          {projects.map((project) => (
-            <Machine key={project.name} project={project} />
-          ))}
+        <div className={`col-span-full ${onTab('cards')}`}>
+          <OpenCards project={project} />
         </div>
       </div>
 
@@ -238,6 +284,55 @@ function Board({ data, onMerged }) {
           </button>
         ))}
       </nav>
+    </>
+  );
+}
+
+function Board({ data, onMerged }) {
+  const [params] = useSearchParams();
+  const project = data.projects.find((p) => p.name === params.get('project'));
+  const total = (status) => data.projects.reduce((sum, p) => sum + (p.counts[status] || 0), 0);
+  const ticker = `● ${data.needsYou.length} waiting for you ● ${data.blocked.length} blocked ● ${data.pulls.length} open pull requests ● ${total('Done')} cards shipped `.repeat(4);
+  const views = [null, ...data.projects];
+
+  // On a narrow screen the chosen project can sit off the edge of the switcher.
+  const switcher = useRef(null);
+  useEffect(() => {
+    const active = switcher.current.querySelector('[aria-current]');
+    switcher.current.scrollLeft = active.offsetLeft - switcher.current.clientWidth / 3;
+  }, [project?.name]);
+
+  return (
+    <>
+      <div aria-hidden="true" className="floor-ticker bg-signal py-1 text-xs font-bold text-bg uppercase">
+        <div>
+          {ticker}
+          {ticker}
+        </div>
+      </div>
+      <Header />
+      <nav ref={switcher} aria-label="Projects" className="relative no-scrollbar mb-3 flex gap-1.5 overflow-x-auto px-3 sm:px-6">
+        {views.map((view) => {
+          const active = view?.name === project?.name;
+          const waiting = view?.counts['Approval Required'];
+          return (
+            <Link
+              key={view?.name ?? ''}
+              to={{ search: view ? `?project=${encodeURIComponent(view.name)}` : '' }}
+              aria-current={active ? 'page' : undefined}
+              className={`shrink-0 border px-4 py-2 text-sm font-bold ${active ? 'border-signal bg-signal text-bg' : 'border-line hover:border-signal'}`}
+            >
+              {view ? view.name : 'Overview'}
+              {waiting ? <span className="ml-2 opacity-70">{waiting}</span> : null}
+            </Link>
+          );
+        })}
+      </nav>
+      {project ? (
+        <ProjectView key={project.name} data={data} project={project} onMerged={onMerged} />
+      ) : (
+        <Overview data={data} onMerged={onMerged} />
+      )}
     </>
   );
 }
