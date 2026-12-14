@@ -5,7 +5,7 @@ import Spotlight from '../components/ui/Spotlight.jsx';
 import Countdown from '../components/life/Countdown.jsx';
 import VideoReel from '../components/life/VideoReel.jsx';
 import { InstaPost, InstaProfile, instagramEmbed } from '../components/life/InstaFrame.jsx';
-import { site } from '../config/site.js';
+import { life, site } from '../config/site.js';
 import { formatDate, isUpcoming, loadLife, SECTION_TITLES } from '../lib/life.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 
@@ -17,6 +17,29 @@ function ExtLink({ href, children }) {
     <a href={href} target="_blank" rel="noopener noreferrer" data-cursor="Visit" className="label !text-fg link-line">
       {children} ↗
     </a>
+  );
+}
+
+// Where each part of life lives: YouTube channels and Instagram pages, set in config/site.js.
+function Follow({ section }) {
+  const links = life.find((l) => l.section === section)?.links || [];
+  if (!links.length) return null;
+  return (
+    <Reveal className="mt-10 flex flex-wrap items-center gap-3">
+      <span className="label">Follow along</span>
+      {links.map((l) => (
+        <a
+          key={l.href}
+          href={l.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor="Visit"
+          className="rounded-full border-2 border-fg px-4 py-1.5 font-mono text-xs transition-colors hover:bg-fg hover:text-bg"
+        >
+          {l.label} ↗
+        </a>
+      ))}
+    </Reveal>
   );
 }
 
@@ -35,6 +58,7 @@ function Chapter({ id, n, title, intro, children }) {
         {intro && <p className="max-w-sm font-serif text-xl leading-snug italic text-muted">{intro}</p>}
       </Reveal>
       {children}
+      <Follow section={id} />
     </section>
   );
 }
@@ -225,7 +249,7 @@ function Videos({ items }) {
   const rest = items.filter((x) => !CHANNEL_LINK.test(x.link || ''));
   return (
     <div className="flex flex-col gap-12">
-      <VideoReel channelUrl={channel || 'https://www.youtube.com/user/tutushubham'} />
+      <VideoReel channelUrl={channel || 'https://www.youtube.com/@tutushubham'} />
       {rest.length > 0 && <Simple items={rest} />}
     </div>
   );
@@ -234,9 +258,9 @@ function Videos({ items }) {
 const INTROS = {
   running: 'Training for two races this season. The clocks run live.',
   treks: 'High trails in the Himalaya, filmed on the way up.',
-  music: 'Strings, mostly.',
+  music: 'Strings, mostly, as Aquarius.',
   food: 'Plates worth a photo.',
-  videos: 'Guitar covers, gigs and trail shorts, straight from my channel.',
+  videos: 'The latest from Aquarius, my music channel. Running, travel and tech have channels of their own.',
 };
 
 export default function Life() {

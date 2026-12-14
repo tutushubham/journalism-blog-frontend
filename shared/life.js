@@ -68,8 +68,8 @@ export const defaultLife = [
     place: '',
     stat: '',
     result: '',
-    note: 'A few guitars and a lot of practice.',
-    link: 'https://www.instagram.com/tutushubham/',
+    note: 'Covers, originals and live sessions as Aquarius.',
+    link: 'https://www.youtube.com/@tutushubham',
     imageUrl: '',
   },
   {
@@ -91,7 +91,7 @@ export const defaultLife = [
     stat: '',
     result: '',
     note: 'Videos on YouTube.',
-    link: 'https://www.youtube.com/user/tutushubham',
+    link: 'https://www.youtube.com/@tutushubham',
     imageUrl: '',
   },
 ];
