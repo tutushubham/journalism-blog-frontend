@@ -25,6 +25,15 @@ export default function About() {
     <>
       <PageHeader eyebrow="About" index="01" title={`I'm ${site.nickname}.`}>
         {site.intro}
+        <a
+          href={site.resume}
+          target="_blank"
+          rel="noopener"
+          data-cursor="Open"
+          className="mt-8 flex w-fit items-center gap-2 rounded-full border-2 border-fg bg-signal px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-[#0e0e0c] transition-transform hover:-translate-y-0.5"
+        >
+          Resume (PDF) <span aria-hidden="true">↗</span>
+        </a>
       </PageHeader>
 
       <Reveal className="mb-20 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
