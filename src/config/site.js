@@ -11,6 +11,8 @@ export const site = {
     'I run the shared Android platform behind the MakeMyTrip and Goibibo apps, and build with AI agents and Kotlin Multiplatform on the side. Away from work: running, Himalayan treks, guitar and food photography.',
   // Used for links and the page footer. No phone number or date of birth on purpose.
   github: 'tutushubham',
+  // One-page resume (PDF in /public). It has an email address but no phone number.
+  resume: '/Shubham-Bhattacharyya-Resume.pdf',
   socials: [
     { label: 'GitHub', href: 'https://github.com/tutushubham' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/tutushubham/' },

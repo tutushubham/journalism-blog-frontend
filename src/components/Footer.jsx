@@ -41,6 +41,9 @@ export default function Footer() {
           </Magnetic>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 md:justify-end">
             <Clock />
+            <a href={site.resume} target="_blank" rel="noopener" className="label link-line">
+              Resume
+            </a>
             <span className="label">© {new Date().getFullYear()} {site.name}</span>
             {user ? (
               <button type="button" onClick={signOut} className="label link-line">
