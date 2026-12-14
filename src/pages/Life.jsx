@@ -260,7 +260,7 @@ const INTROS = {
   treks: 'High trails in the Himalaya, filmed on the way up.',
   music: 'Strings, mostly, as Aquarius.',
   food: 'Plates worth a photo.',
-  videos: 'The latest from Aquarius, my music channel. Running, travel and tech have channels of their own.',
+  videos: 'The latest uploads from Aquarius. Running, travel and tech have channels of their own.',
 };
 
 export default function Life() {
