@@ -3,6 +3,7 @@ import { readConfig } from './config.js';
 import { createGraphql } from './github.js';
 import { loadOverview, readCard } from './board.js';
 import { actOnCard } from './actions.js';
+import { lookAtPull, mergePull } from './pulls.js';
 import { HttpError } from '../validate.js';
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -30,6 +31,22 @@ export function factoryRouter({ config = readConfig(), graphql = config && creat
       (password) => confirm(req, password),
     );
     res.json({ card });
+  }));
+
+  router.get('/pulls/:owner/:repo/:number', wrap(async (req, res) => {
+    if (!config) throw new HttpError(404, 'Pull request not found.');
+    const { owner, repo, number } = req.params;
+    res.json({ pull: await lookAtPull(graphql, config, `${owner}/${repo}`, Number(number)) });
+  }));
+
+  router.post('/pulls/:owner/:repo/:number/merge', wrap(async (req, res) => {
+    if (!config) throw new HttpError(404, 'Pull request not found.');
+    const { owner, repo, number } = req.params;
+    await mergePull(
+      graphql, config, `${owner}/${repo}`, Number(number), req.body || {},
+      (password) => confirm(req, password),
+    );
+    res.json({ merged: true });
   }));
 
   return router;

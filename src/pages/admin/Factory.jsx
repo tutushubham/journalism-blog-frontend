@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Spinner from '../../components/Spinner.jsx';
 import { api } from '../../lib/api.js';
+import MergePull from './MergePull.jsx';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
 
 const COLUMNS = ['Approval Required', 'Blocked', 'Testing', 'Review', 'In Progress', 'Planning', 'Ready', 'Backlog'];
@@ -124,6 +125,12 @@ export default function Factory() {
   }, []);
 
   const { status, data, message } = state;
+  const [merged, setMerged] = useState('');
+
+  const drop = (pull) => {
+    setState((s) => ({ ...s, data: { ...s.data, pulls: s.data.pulls.filter((p) => p !== pull) } }));
+    setMerged(`Merged ${shortRepo(pull.repo)} #${pull.number}.`);
+  };
 
   return (
     <div className="mx-auto max-w-3xl pb-16">
@@ -153,6 +160,11 @@ export default function Factory() {
           <List title="Blocked" items={data.blocked} empty="Nothing is blocked.">
             {(card) => <CardRow key={`${card.repo}#${card.number}`} card={card} note />}
           </List>
+          {merged && (
+            <p role="status" className="mb-3 text-sm text-muted">
+              {merged}
+            </p>
+          )}
           <List title="Open pull requests" items={data.pulls} empty="No open pull requests.">
             {(pull) => (
               <li key={`${pull.repo}#${pull.number}`}>
@@ -170,6 +182,7 @@ export default function Factory() {
                       .join(' · ')}
                   </p>
                 </a>
+                <MergePull repo={pull.repo} number={pull.number} onMerged={() => drop(pull)} />
               </li>
             )}
           </List>
