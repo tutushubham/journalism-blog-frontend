@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { about, life } from '../../config/site.js';
 import { api } from '../../lib/api.js';
+import { withStaticPosts } from '../../content/posts.js';
 import { useFinePointer, useIndiaTime } from '../../lib/motion.js';
 import CountUp from '../motion/CountUp.jsx';
 import Reveal from '../motion/Reveal.jsx';
@@ -59,8 +60,8 @@ function LatestPost() {
   useEffect(() => {
     const ctrl = new AbortController();
     api('/posts?page=1', { signal: ctrl.signal })
-      .then((d) => setState({ status: 'ready', post: d.posts?.[0] }))
-      .catch((err) => err.name !== 'AbortError' && setState({ status: 'error' }));
+      .then((d) => setState({ status: 'ready', post: withStaticPosts(d).posts[0] }))
+      .catch((err) => err.name !== 'AbortError' && setState({ status: 'error', post: withStaticPosts({}).posts[0] }));
     return () => ctrl.abort();
   }, []);
   const post = state.post;

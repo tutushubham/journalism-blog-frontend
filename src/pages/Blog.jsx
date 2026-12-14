@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import { Columns, EmptyIssue, Lead, Masthead } from '../components/blog/Magazine.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { api } from '../lib/api.js';
+import { staticPosts, withStaticPosts } from '../content/posts.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 
 export default function Blog() {
@@ -21,9 +22,12 @@ export default function Blog() {
     const query = new URLSearchParams({ page: String(page) });
     if (tag) query.set('tag', tag);
     api(`/posts?${query}`, { signal: ctrl.signal })
-      .then((data) => setResult({ key, status: 'ready', ...data }))
+      .then((data) => setResult({ key, status: 'ready', ...withStaticPosts(data, { tag, page }) }))
       .catch((err) => {
-        if (err.name !== 'AbortError') setResult({ key, status: 'error', code: err.status, message: err.message });
+        if (err.name === 'AbortError') return;
+        // Posts kept in the site's code still show when the database can't be reached.
+        if (staticPosts.length) setResult({ key, status: 'ready', ...withStaticPosts({}, { tag, page }) });
+        else setResult({ key, status: 'error', code: err.status, message: err.message });
       });
     return () => ctrl.abort();
   }, [key, page, tag]);
