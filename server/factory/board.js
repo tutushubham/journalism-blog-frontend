@@ -139,7 +139,12 @@ function byProject(cards) {
 export async function loadOverview(graphql, config) {
   const [cards, pulls] = await Promise.all([allCards(graphql, config), openPulls(graphql, config)]);
   const inStatus = (status) => cards.filter((c) => c.status === status).sort(byPriority);
+  const shipped = cards
+    .filter((c) => c.status === 'Done')
+    .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+    .slice(0, 6);
   return {
+    shipped,
     needsYou: inStatus('Approval Required'),
     blocked: inStatus('Blocked'),
     pulls,

@@ -26,6 +26,12 @@ export default function App() {
   return (
     <Suspense fallback={<Spinner full />}>
       <Routes>
+        {/* The dashboard has its own look, so it sits outside the site's header, footer and effects. */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="admin/factory" element={<Factory />}>
+            <Route path="card/:owner/:repo/:number" element={<FactoryCard />} />
+          </Route>
+        </Route>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="about" element={<About />} />
@@ -40,8 +46,6 @@ export default function App() {
             <Route path="admin" element={<Dashboard />} />
             <Route path="admin/new" element={<Editor />} />
             <Route path="admin/edit/:id" element={<Editor />} />
-            <Route path="admin/factory" element={<Factory />} />
-            <Route path="admin/factory/card/:owner/:repo/:number" element={<FactoryCard />} />
             <Route path="admin/life" element={<LifeEditor />} />
           </Route>
           <Route path="*" element={<NotFound />} />
