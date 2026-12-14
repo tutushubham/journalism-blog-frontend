@@ -17,7 +17,7 @@ export const site = {
     { label: 'GitHub', href: 'https://github.com/tutushubham' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/tutushubham/' },
     { label: 'Instagram', href: 'https://www.instagram.com/tutushubham/' },
-    { label: 'YouTube', href: 'https://www.youtube.com/user/tutushubham' },
+    { label: 'YouTube', href: 'https://www.youtube.com/@tutushubham' },
   ],
 };
 
@@ -111,32 +111,50 @@ export const about = {
   ],
 };
 
-// Shown on the Life page. Each block links to where that part of your life already lives.
+// Shown on Home and the Life page. Each block links to the channels where that part of your life lives.
+// @todo.tutu stays private on Instagram, so it is not linked here.
+const YT = {
+  music: { label: 'Aquarius on YouTube', href: 'https://www.youtube.com/@tutushubham' },
+  running: { label: 'TodoTutu on YouTube', href: 'https://www.youtube.com/@todotutu' },
+  travel: { label: 'bongseekingbingo on YouTube', href: 'https://www.youtube.com/@bongseekingbingo' },
+  tech: { label: 'Tech notes on YouTube', href: 'https://www.youtube.com/@shubhambhattacharyya4024' },
+};
+const IG = {
+  music: { label: '@tutushubham on Instagram', href: 'https://www.instagram.com/tutushubham/' },
+  travel: { label: '@bongseekingbingo on Instagram', href: 'https://www.instagram.com/bongseekingbingo/' },
+  food: { label: '@photographerwithaspoon on Instagram', href: 'https://www.instagram.com/photographerwithaspoon/' },
+};
+
 export const life = [
   {
+    section: 'running',
     title: 'Running',
     text: 'Road races and the long training weeks in between.',
-    links: [{ label: 'Running highlights on Instagram', href: 'https://www.instagram.com/tutushubham/' }],
+    links: [YT.running],
   },
   {
+    section: 'treks',
     title: 'Treks and travel',
     text: 'Himalayan trails like Kareri and Jispa, shot on an Insta360.',
-    links: [{ label: '@bongseekingbingo', href: 'https://www.instagram.com/bongseekingbingo/' }],
+    links: [IG.travel, YT.travel],
   },
   {
+    section: 'music',
     title: 'Music',
-    text: 'A few guitars and a lot of practice.',
-    links: [{ label: '@tutushubham', href: 'https://www.instagram.com/tutushubham/' }],
+    text: 'Guitar covers, originals and live sessions as Aquarius.',
+    links: [YT.music, IG.music],
   },
   {
+    section: 'food',
     title: 'Food photography',
     text: 'Good food, carefully framed.',
-    links: [{ label: '@photographerwithaspoon', href: 'https://www.instagram.com/photographerwithaspoon/' }],
+    links: [IG.food],
   },
   {
+    section: 'videos',
     title: 'Videos',
-    text: 'Videos on YouTube.',
-    links: [{ label: 'YouTube', href: 'https://www.youtube.com/user/tutushubham' }],
+    text: 'Four YouTube channels: music, running, travel and tech.',
+    links: [YT.music, YT.running, YT.travel, YT.tech],
   },
 ];
 
