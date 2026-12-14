@@ -135,30 +135,45 @@ export const life = [
   },
 ];
 
-// Newer work that lives in private repos. Shown on Home and Projects with no link to the code.
-export const privateProjects = [
+// Newest work, shown first on Home and Projects. These repos are public, so each card links to its code.
+export const newestProjects = [
   {
     name: 'AI Android studio',
+    repo: 'ai-factory',
     year: 2026,
     text: 'A multi-agent system on Claude Code that plans, builds, reviews and tests Android apps. A director agent hands work to architect, engineer, reviewer, QA, DevOps and UX agents, with human approval gates on a GitHub project board.',
     stack: ['AI agents', 'Claude Code', 'GitHub Projects', 'Jenkins'],
   },
   {
     name: 'Android shared libraries',
+    repo: 'android-libs',
     year: 2026,
     text: 'A modular Kotlin library set (design system, preferences, Glance widgets, haptics, testing) with Gradle convention plugins and per-module versioning.',
     stack: ['Kotlin', 'Jetpack Compose', 'Gradle'],
   },
   {
     name: 'Phone Optimizer',
+    repo: 'phone-optimizer',
     year: 2026,
-    text: 'An offline device-care Android app built by the AI studio: battery, cache, memory and a home screen widget.',
+    text: 'An offline device-care Android app built by the AI studio on the shared libraries: battery health, power-saving shortcuts, a cache helper, memory info and a home screen widget.',
     stack: ['Compose', 'Hilt', 'Navigation 3', 'Glance', 'WorkManager'],
   },
 ];
 
 // Friendlier names and descriptions for public repos whose GitHub entry is bare.
 export const repoNotes = {
+  'ai-factory': {
+    title: 'AI Android studio',
+    description: 'A multi-agent studio on Claude Code that plans, builds, reviews and tests Android apps, with human approval gates.',
+  },
+  'android-libs': {
+    title: 'Android shared libraries',
+    description: 'Modular Kotlin and Compose libraries with Gradle convention plugins and per-module versioning.',
+  },
+  'phone-optimizer': {
+    title: 'Phone Optimizer',
+    description: 'An offline device-care Android app built on the shared libraries.',
+  },
   'android-habit-tracker': {
     title: 'Habit Sheet',
     description:
