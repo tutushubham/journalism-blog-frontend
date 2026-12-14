@@ -37,7 +37,7 @@ The tables are created automatically the first time the API talks to the databas
 
 ## Factory dashboard
 
-`/admin/factory` shows, to the logged-in owner only, what on a GitHub Project board is waiting for approval or blocked, the open pull requests and each project's progress. It is read-only for now.
+`/admin/factory` shows, to the logged-in owner only, what on a GitHub Project board is waiting for approval or blocked, the open pull requests and each project's progress. From a card the owner can approve, reject, move or comment on it; approving a high-risk card, or moving it anywhere work starts, asks for the password again.
 
 To connect it, create a classic GitHub token with the `repo` and `project` scopes and an expiry date, then set the four variables above in Vercel for **Production only** and redeploy. `FACTORY_REPOS` is a comma-separated `owner/name` list; nothing outside it is shown. The token can write to every repository you own, so treat it like a password.
 

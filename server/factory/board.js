@@ -22,9 +22,16 @@ const ITEMS = `query Items($owner: String!, $number: Int!, $cursor: String) {
 
 const CARD = `query Card($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) { issue(number: $number) {
-    number title url body state repository { nameWithOwner }
+    id number title url body state repository { nameWithOwner }
     comments(last: 50) { nodes { author { login } body createdAt } }
-    projectItems(first: 10) { nodes { board: project { number } ${FIELDS} } }
+    projectItems(first: 10) { nodes {
+      id
+      board: project {
+        id number
+        field(name: "Status") { ... on ProjectV2SingleSelectField { id options { id name } } }
+      }
+      ${FIELDS}
+    } }
   } }
 }`;
 
@@ -140,7 +147,8 @@ export async function loadOverview(graphql, config) {
   };
 }
 
-export async function loadCard(graphql, config, repo, number) {
+// The card as the page shows it, and the ids an action needs.
+export async function readCard(graphql, config, repo, number) {
   const missing = new HttpError(404, 'Card not found.');
   if (!config.repos.has(repo) || !Number.isInteger(number) || number < 1) throw missing;
   const [owner, name] = repo.split('/');
@@ -149,9 +157,13 @@ export async function loadCard(graphql, config, repo, number) {
   const item = issue?.projectItems.nodes.find((n) => n.board.number === config.number);
   if (!item) throw missing;
   const values = fields(item);
-  return {
+  const statusField = item.board.field;
+  const options = statusField?.options || [];
+  const card = {
     ...values,
     status: issue.state === 'CLOSED' ? 'Done' : values.status || 'Backlog',
+    // Done is not offered: closing the issue is what finishes a card.
+    columns: options.map((o) => o.name).filter((n) => n !== 'Done'),
     repo,
     number: issue.number,
     title: issue.title,
@@ -163,4 +175,5 @@ export async function loadCard(graphql, config, repo, number) {
       createdAt: c.createdAt,
     })),
   };
+  return { card, ids: { issue: issue.id, item: item.id, project: item.board.id, field: statusField?.id, options } };
 }

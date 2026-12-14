@@ -88,12 +88,29 @@ export function createApp({
     res.status(201).json({ token: signToken(user), user: publicUser(user) });
   }));
 
-  api.post('/auth/login', wrap(async (req, res) => {
+  // Logins and password re-entries share one limit per address.
+  async function checkPassword(req, credentials) {
     // Vercel sets x-real-ip itself, so a caller cannot choose it there.
     const key = req.get('x-real-ip') || req.socket.remoteAddress || 'unknown';
     await attempts.attempt(key);
-    const user = await login(req.body || {});
+    const user = await login(credentials);
     await attempts.clear(key);
+    return user;
+  }
+
+  // 403, not 401: the page treats 401 as a dead session and would log the owner out.
+  async function confirmPassword(req, password) {
+    if (typeof password !== 'string' || !password) throw new HttpError(403, 'Enter your password to do this.');
+    try {
+      await checkPassword(req, { email: req.user.email, password });
+    } catch (err) {
+      if (err.status === 401) throw new HttpError(403, 'That password does not match.');
+      throw err;
+    }
+  }
+
+  api.post('/auth/login', wrap(async (req, res) => {
+    const user = await checkPassword(req, req.body || {});
     res.json({ token: signToken(user), user: publicUser(user) });
   }));
 
@@ -209,7 +226,7 @@ export function createApp({
     res.status(204).end();
   }));
 
-  admin.use('/factory', factoryRouter(factory));
+  admin.use('/factory', factoryRouter({ ...factory, confirm: confirmPassword }));
 
   api.use('/admin', admin);
   api.use(lifeRouter());
