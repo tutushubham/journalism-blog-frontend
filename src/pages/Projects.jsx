@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
+import PrivateWork from '../components/projects/PrivateWork.jsx';
 import Stats from '../components/projects/Stats.jsx';
 import { SidewaysYears, StackedYears } from '../components/projects/YearTrack.jsx';
 import { featuredRepos, site } from '../config/site.js';
@@ -68,8 +69,11 @@ export default function Projects() {
   return (
     <>
       <PageHeader eyebrow="Projects" index="02" title="Things I've built">
-        Every public project on my GitHub, year by year. It updates by itself whenever I push something new.
+        My newest work first, then every public project on my GitHub, year by year. The public list updates by itself
+        whenever I push something new.
       </PageHeader>
+
+      <PrivateWork />
 
       {state.status === 'loading' && <Spinner />}
       {state.status === 'error' && (

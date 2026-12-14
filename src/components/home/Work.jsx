@@ -5,6 +5,7 @@ import { featuredRepos, site } from '../../config/site.js';
 import { loadRepos, ogImage, prettyName, sortRepos } from '../../lib/github.js';
 import { ease, useFinePointer } from '../../lib/motion.js';
 import Reveal from '../motion/Reveal.jsx';
+import PrivateWork from '../projects/PrivateWork.jsx';
 
 const placeholder = featuredRepos.map((name) => ({
   id: name,
@@ -148,6 +149,9 @@ export default function Work() {
         </div>
       </div>
 
+      <PrivateWork title="Newest work" />
+
+      <p className="label mb-6">Public on GitHub</p>
       <LayoutGroup>
         {view === 'list' ? (
           <ul>

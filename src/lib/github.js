@@ -1,10 +1,10 @@
-import { featuredRepos, site } from '../config/site.js';
+import { featuredRepos, repoNotes, site } from '../config/site.js';
 
-const CACHE_KEY = 'site.repos';
+const CACHE_KEY = 'site.repos.v2';
 const CACHE_MS = 60 * 60 * 1000;
 
 export function prettyName(name) {
-  return name.replace(/[-_]+/g, ' ');
+  return repoNotes[name.toLowerCase()]?.title ?? name.replace(/[-_]+/g, ' ');
 }
 
 export function featuredRank(name) {
@@ -31,7 +31,10 @@ export async function loadRepos(signal) {
   const repos = (await res.json())
     .filter((r) => !r.fork && !r.archived && r.name.toLowerCase() !== `${site.github}.github.io`)
     .map(({ id, name, description, html_url, homepage, language, stargazers_count, pushed_at, created_at, topics }) => ({
-      id, name, description, html_url, homepage, language, stargazers_count, pushed_at, created_at, topics,
+      id,
+      name,
+      description: description || repoNotes[name.toLowerCase()]?.description || null,
+      html_url, homepage, language, stargazers_count, pushed_at, created_at, topics,
     }));
   try {
     sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), repos }));
