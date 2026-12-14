@@ -4,6 +4,7 @@ import Spinner from '../../components/Spinner.jsx';
 import { api } from '../../lib/api.js';
 import { renderMarkdown } from '../../lib/markdown.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
+import CardActions from './CardActions.jsx';
 
 function Markdown({ source }) {
   return <div className="prose break-words !text-base !leading-7" dangerouslySetInnerHTML={{ __html: renderMarkdown(source) }} />;
@@ -52,6 +53,7 @@ export default function FactoryCard() {
           <div className="mt-6">
             <Markdown source={card.body} />
           </div>
+          <CardActions key={path} card={card} path={path} onChange={(next) => setState({ status: 'ready', card: next })} />
           <h2 className="label mt-10 mb-3">Comments ({card.comments.length})</h2>
           <ul className="space-y-3">
             {card.comments.map((c, i) => (
