@@ -11,6 +11,7 @@ import { api } from '../lib/api.js';
 import { readingMinutes, renderMarkdown } from '../lib/markdown.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 import NotFound from './NotFound.jsx';
+import PostBody from '../components/blog/PostBody.jsx';
 import { findStaticPost } from '../content/posts.js';
 
 export default function Post() {
@@ -99,7 +100,7 @@ export default function Post() {
       {/* On wide screens a line traces down the left of the post as you read. */}
       <div ref={bodyRef} className="relative">
         <ScrollLine target={bodyRef} offset={['start 40%', 'end 60%']} className="-left-10 hidden lg:block" />
-        <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+        <PostBody html={html} />
       </div>
       {post.tags?.length > 0 && (
         <ul className="mt-16 flex flex-wrap gap-2 border-t border-line pt-6">
