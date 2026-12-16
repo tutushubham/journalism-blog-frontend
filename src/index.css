@@ -241,6 +241,88 @@ html.lenis body {
   @apply border border-line px-3 py-2 text-left;
 }
 
+/* Charts and diagrams drawn from fenced `chart` and `mermaid` blocks in posts. */
+.post-chart,
+.post-diagram {
+  @apply my-8 rounded-2xl border border-line bg-card p-4 sm:p-6;
+}
+.post-diagram {
+  @apply flex justify-center overflow-x-auto;
+  /* Match the size Mermaid measured its text at, so labels aren't clipped. */
+  font-size: 16px;
+  line-height: normal;
+}
+.post-diagram foreignObject {
+  overflow: visible;
+}
+.post-diagram svg {
+  @apply h-auto max-w-full;
+}
+/* Mermaid names its text boxes .label, which the site uses for small caps labels. */
+.post-diagram .label {
+  font: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  color: inherit;
+}
+.post-chart-title {
+  @apply mb-3 font-display text-lg font-semibold text-fg;
+}
+.post-chart svg {
+  @apply h-auto w-full;
+}
+.post-chart-grid {
+  stroke: var(--line);
+}
+.post-chart-axis {
+  fill: var(--muted);
+  font-size: 13px;
+  font-family: var(--font-mono);
+}
+.post-chart-mark {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.2s var(--ease-out);
+}
+.post-chart-bar.is-active,
+.post-chart-bar:focus-visible {
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+.post-chart-dot.is-active,
+.post-chart-dot:focus-visible {
+  r: 9;
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.prose .post-chart-legend {
+  @apply mt-3 flex list-none flex-wrap gap-4 p-0 font-mono text-xs text-muted;
+}
+.post-chart svg:has(.is-active) .post-chart-mark:not(.is-active) {
+  opacity: 0.45;
+}
+.prose .post-chart-legend li + li {
+  @apply mt-0;
+}
+.post-chart-legend span {
+  @apply mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle;
+}
+.post-chart-readout {
+  @apply mt-3 font-mono text-sm text-fg;
+}
+.post-chart-note {
+  @apply mt-1 text-xs text-muted italic;
+}
+.post-visual-error {
+  @apply text-sm text-signal;
+}
+.prose details {
+  @apply rounded-xl border border-line px-4 py-3;
+}
+.prose summary {
+  @apply cursor-pointer font-medium text-fg;
+}
+
 /* Card spotlight: a glow that follows the pointer (set by Spotlight.jsx). */
 .spotlight {
   position: relative;

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import toast from 'react-hot-toast';
 import Field, { inputClass } from '../../components/Field.jsx';
 import Spinner from '../../components/Spinner.jsx';
+import PostBody from '../../components/blog/PostBody.jsx';
 import { api } from '../../lib/api.js';
 import { readingMinutes, renderMarkdown } from '../../lib/markdown.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
@@ -140,7 +141,7 @@ export default function Editor() {
           />
         ) : (
           <div className="min-h-[24rem] rounded-xl border border-line bg-card p-6">
-            {form.body.trim() ? <div className="prose" dangerouslySetInnerHTML={{ __html: preview }} /> : <p className="text-muted">Nothing to preview yet.</p>}
+            {form.body.trim() ? <PostBody html={preview} /> : <p className="text-muted">Nothing to preview yet.</p>}
           </div>
         )}
       </div>
