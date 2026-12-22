@@ -42,6 +42,14 @@ export function validatePostInput(body = {}) {
   if (!Array.isArray(tags)) throw new HttpError(400, 'Tags must be a list.');
   tags = [...new Set(tags.map((t) => slugify(t)).filter(Boolean))].slice(0, 10);
 
+  let publishAt = null;
+  if (body.publishAt !== undefined && body.publishAt !== null && body.publishAt !== '') {
+    if (typeof body.publishAt !== 'string') throw new HttpError(400, 'Publish time must be a date and time.');
+    const when = new Date(body.publishAt);
+    if (Number.isNaN(when.getTime())) throw new HttpError(400, 'Publish time must be a date and time.');
+    publishAt = when.toISOString();
+  }
+
   const slug = body.slug ? slugify(body.slug) : slugify(title);
   if (!slug) throw new HttpError(400, 'The title needs at least one letter or number.');
 
@@ -53,5 +61,7 @@ export function validatePostInput(body = {}) {
     tags,
     slug,
     published: Boolean(body.published),
+    // Only used when published is true. A time in the future schedules the post.
+    publishAt,
   };
 }

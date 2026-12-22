@@ -17,6 +17,12 @@ import { videosRouter } from './videos.js';
 
 const PAGE_SIZE = 9;
 
+// A post is live once it is published and its publish time has come.
+// A published post with a time still ahead stays hidden until then, which is how scheduling works.
+const LIVE = 'published = true AND published_at <= now()';
+// Publishing now keeps a live post's original date, and pulls a scheduled time forward to now.
+const PUBLISH_NOW = 'CASE WHEN published_at IS NULL OR published_at > now() THEN now() ELSE published_at END';
+
 function toPost(row, { withBody = false } = {}) {
   const post = {
     id: row.id,
@@ -27,6 +33,8 @@ function toPost(row, { withBody = false } = {}) {
     tags: row.tags,
     published: row.published,
     publishedAt: row.published_at,
+    // Published with a time still ahead: hidden from readers until then.
+    scheduled: Boolean(row.published && row.published_at && new Date(row.published_at) > new Date()),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     views: row.views,
@@ -123,7 +131,7 @@ export function createApp({
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const tag = typeof req.query.tag === 'string' ? req.query.tag.toLowerCase() : null;
     const params = [];
-    let where = 'WHERE published = true';
+    let where = `WHERE ${LIVE}`;
     if (tag) {
       params.push(tag);
       where += ` AND $${params.length} = ANY(tags)`;
@@ -138,7 +146,7 @@ export function createApp({
     );
     const tags = (await query(
       `SELECT t AS tag, COUNT(*)::int AS count
-       FROM posts, unnest(tags) AS t WHERE published = true
+       FROM posts, unnest(tags) AS t WHERE ${LIVE}
        GROUP BY t ORDER BY count DESC, t ASC LIMIT 30`,
     )).rows;
     res.json({
@@ -153,8 +161,9 @@ export function createApp({
   api.get('/posts/:slug', optionalAuth, wrap(async (req, res) => {
     const { rows } = await query('SELECT * FROM posts WHERE slug = $1', [req.params.slug]);
     const row = rows[0];
-    if (!row || (!row.published && !req.user)) throw new HttpError(404, 'Post not found.');
-    if (row.published && !req.user) {
+    const live = Boolean(row?.published && row.published_at && new Date(row.published_at) <= new Date());
+    if (!row || (!live && !req.user)) throw new HttpError(404, 'Post not found.');
+    if (live && !req.user) {
       await query('UPDATE posts SET views = views + 1 WHERE id = $1', [row.id]);
     }
     res.json({ post: toPost(row, { withBody: true }) });
@@ -180,9 +189,9 @@ export function createApp({
     const slug = await uniqueSlug(input.slug);
     const { rows } = await query(
       `INSERT INTO posts (slug, title, excerpt, body, cover_url, tags, published, published_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, CASE WHEN $7 THEN now() ELSE NULL END)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, CASE WHEN $7 THEN COALESCE($8::timestamptz, now()) ELSE NULL END)
        RETURNING *`,
-      [slug, input.title, input.excerpt, input.body, input.coverUrl, input.tags, input.published],
+      [slug, input.title, input.excerpt, input.body, input.coverUrl, input.tags, input.published, input.publishAt],
     );
     res.status(201).json({ post: toPost(rows[0], { withBody: true }) });
   }));
@@ -195,10 +204,10 @@ export function createApp({
       `UPDATE posts SET
          slug = $1, title = $2, excerpt = $3, body = $4, cover_url = $5, tags = $6,
          published = $7,
-         published_at = CASE WHEN $7 THEN COALESCE(published_at, now()) ELSE NULL END,
+         published_at = CASE WHEN $7 THEN COALESCE($9::timestamptz, ${PUBLISH_NOW}) ELSE NULL END,
          updated_at = now()
        WHERE id = $8 RETURNING *`,
-      [slug, input.title, input.excerpt, input.body, input.coverUrl, input.tags, input.published, id],
+      [slug, input.title, input.excerpt, input.body, input.coverUrl, input.tags, input.published, id, input.publishAt],
     );
     if (!rows[0]) throw new HttpError(404, 'Post not found.');
     res.json({ post: toPost(rows[0], { withBody: true }) });
@@ -211,7 +220,7 @@ export function createApp({
     const { rows } = await query(
       `UPDATE posts SET
          published = $1,
-         published_at = CASE WHEN $1 THEN COALESCE(published_at, now()) ELSE NULL END,
+         published_at = CASE WHEN $1 THEN ${PUBLISH_NOW} ELSE NULL END,
          updated_at = now()
        WHERE id = $2 RETURNING *`,
       [req.body.published, id],

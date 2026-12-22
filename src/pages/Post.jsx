@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../lib/api.js';
 import { readingMinutes, renderMarkdown } from '../lib/markdown.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
+import { formatDateTime } from '../lib/schedule.js';
 import NotFound from './NotFound.jsx';
 import PostBody from '../components/blog/PostBody.jsx';
 import { findStaticPost } from '../content/posts.js';
@@ -57,6 +58,11 @@ export default function Post() {
       </Link>
       {!post.published && (
         <p className="mt-6 rounded-2xl border border-signal px-4 py-2 text-sm">This is a draft. Only you can see it.</p>
+      )}
+      {post.scheduled && (
+        <p className="mt-6 rounded-2xl border border-signal px-4 py-2 text-sm">
+          Scheduled for {formatDateTime(post.publishedAt)}. Only you can see it until then.
+        </p>
       )}
       <header className="mt-10 mb-12">
         <p className="label flex flex-wrap items-center gap-x-3">

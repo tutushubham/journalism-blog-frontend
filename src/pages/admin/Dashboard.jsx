@@ -6,6 +6,7 @@ import { formatDate } from '../../components/PostCard.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
+import { formatDateTime, isScheduled } from '../../lib/schedule.js';
 
 export default function Dashboard() {
   useDocumentTitle('Dashboard');
@@ -22,8 +23,9 @@ export default function Dashboard() {
 
   async function togglePublish(post) {
     try {
-      await api(`/admin/posts/${post.id}`, { method: 'PATCH', auth: true, body: { published: !post.published } });
-      toast.success(post.published ? 'Moved back to drafts.' : 'Published.');
+      // A scheduled post's button publishes it now; a live post's moves it back to drafts.
+      await api(`/admin/posts/${post.id}`, { method: 'PATCH', auth: true, body: { published: !post.published || isScheduled(post) } });
+      toast.success(post.published && !isScheduled(post) ? 'Moved back to drafts.' : 'Published.');
       load();
     } catch (err) {
       toast.error(err.message);
@@ -41,7 +43,8 @@ export default function Dashboard() {
     }
   }
 
-  const published = state.posts.filter((p) => p.published).length;
+  const scheduled = state.posts.filter((p) => isScheduled(p)).length;
+  const published = state.posts.filter((p) => p.published).length - scheduled;
 
   return (
     <>
@@ -50,7 +53,7 @@ export default function Dashboard() {
           <h1 className="font-display text-3xl font-bold text-fg">Hi {user?.name || 'there'}</h1>
           {state.status === 'ready' && (
             <p className="mt-1 text-muted">
-              {published} published, {state.posts.length - published} drafts.
+              {published} published, {scheduled} scheduled, {state.posts.length - published - scheduled} drafts.
             </p>
           )}
         </div>
@@ -81,7 +84,12 @@ export default function Dashboard() {
               <div className="min-w-0">
                 <p className="truncate font-medium text-fg">{p.title}</p>
                 <p className="text-sm text-muted">
-                  {p.published ? `Published ${formatDate(p.publishedAt)}` : `Draft, updated ${formatDate(p.updatedAt)}`} · {p.views} views
+                  {isScheduled(p)
+                    ? `Scheduled for ${formatDateTime(p.publishedAt)}`
+                    : p.published
+                      ? `Published ${formatDate(p.publishedAt)}`
+                      : `Draft, updated ${formatDate(p.updatedAt)}`}{' '}
+                  · {p.views} views
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2 text-sm">
@@ -92,7 +100,7 @@ export default function Dashboard() {
                   Edit
                 </Link>
                 <button type="button" onClick={() => togglePublish(p)} className="rounded-lg border border-line px-3 py-1.5">
-                  {p.published ? 'Unpublish' : 'Publish'}
+                  {isScheduled(p) ? 'Publish now' : p.published ? 'Unpublish' : 'Publish'}
                 </button>
                 <button type="button" onClick={() => remove(p)} className="rounded-lg border border-red-300 px-3 py-1.5 text-red-600 dark:border-red-900 dark:text-red-400">
                   Delete
