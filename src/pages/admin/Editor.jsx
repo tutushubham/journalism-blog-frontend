@@ -7,8 +7,9 @@ import PostBody from '../../components/blog/PostBody.jsx';
 import { api } from '../../lib/api.js';
 import { readingMinutes, renderMarkdown } from '../../lib/markdown.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
+import { formatDateTime, fromLocalInput, isScheduled, toLocalInput } from '../../lib/schedule.js';
 
-const EMPTY = { title: '', slug: '', excerpt: '', coverUrl: '', tags: '', body: '', published: false };
+const EMPTY = { title: '', slug: '', excerpt: '', coverUrl: '', tags: '', body: '', published: false, publishAt: '' };
 
 function fromPost(p) {
   return {
@@ -19,6 +20,8 @@ function fromPost(p) {
     tags: (p.tags || []).join(', '),
     body: p.body || '',
     published: p.published,
+    // Only a time still ahead is shown; a live post keeps its date.
+    publishAt: isScheduled(p) ? toLocalInput(p.publishedAt) : '',
   };
 }
 
@@ -47,12 +50,19 @@ export default function Editor() {
   async function save(published) {
     setError('');
     setSaving(true);
-    const body = { ...form, published };
+    const publishAt = published ? fromLocalInput(form.publishAt) : null;
+    if (published && form.publishAt && !publishAt) {
+      setError('The publish time is not a valid date and time.');
+      setSaving(false);
+      return;
+    }
+    const body = { ...form, published, publishAt };
     try {
       const { post } = isNew
         ? await api('/admin/posts', { method: 'POST', auth: true, body })
         : await api(`/admin/posts/${id}`, { method: 'PUT', auth: true, body });
-      toast.success(published ? 'Published.' : 'Saved as a draft.');
+      const ahead = publishAt && new Date(publishAt) > new Date();
+      toast.success(ahead ? `Scheduled for ${formatDateTime(publishAt)}.` : published ? 'Published.' : 'Saved as a draft.');
       if (isNew) navigate(`/admin/edit/${post.id}`, { replace: true });
       else setForm(fromPost(post));
     } catch (err) {
@@ -61,6 +71,8 @@ export default function Editor() {
       setSaving(false);
     }
   }
+
+  const scheduleAhead = Boolean(fromLocalInput(form.publishAt) && new Date(fromLocalInput(form.publishAt)) > new Date());
 
   if (loading) return <Spinner full />;
 
@@ -79,7 +91,7 @@ export default function Editor() {
             Save draft
           </button>
           <button type="button" disabled={saving} onClick={() => save(true)} className="rounded-xl bg-accent-500 px-4 py-2.5 text-sm font-semibold text-stone-950 hover:bg-accent-400 disabled:opacity-60">
-            {form.published ? 'Update' : 'Publish'}
+            {scheduleAhead ? 'Schedule' : form.published ? 'Update' : 'Publish'}
           </button>
         </div>
       </div>
@@ -105,6 +117,14 @@ export default function Editor() {
 
       <Field label="Summary" id="excerpt" hint="One or two lines shown on the blog list.">
         <textarea id="excerpt" rows={2} maxLength={500} value={form.excerpt} onChange={set('excerpt')} className={inputClass} />
+      </Field>
+
+      <Field
+        label="Publish at"
+        id="publishAt"
+        hint="Optional, in your browser's time zone. Pick a future time and press Schedule: the post stays hidden until then and goes live by itself. Leave empty to publish now."
+      >
+        <input id="publishAt" type="datetime-local" value={form.publishAt} onChange={set('publishAt')} className={inputClass} />
       </Field>
 
       <Field label="Cover image link" id="coverUrl" hint="Optional. Must start with https://">
