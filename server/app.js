@@ -14,6 +14,7 @@ import {
 } from './auth.js';
 import { lifeRouter } from './life.js';
 import { videosRouter } from './videos.js';
+import { reactionsRouter } from './reactions.js';
 
 const PAGE_SIZE = 9;
 
@@ -39,6 +40,9 @@ function toPost(row, { withBody = false } = {}) {
     updatedAt: row.updated_at,
     views: row.views,
   };
+  // Unique readers and claps, filled in where the query adds them.
+  if (row.readers !== undefined) post.readers = row.readers;
+  if (row.claps !== undefined) post.claps = row.claps;
   if (withBody) post.body = row.body;
   return post;
 }
@@ -64,6 +68,7 @@ export function createApp({
   attempts = createLimiter(),
   requireAuth = checkAuth,
   factory,
+  reactions,
 } = {}) {
   const app = express();
   app.disable('x-powered-by');
@@ -174,7 +179,12 @@ export function createApp({
   admin.use(requireAuth);
 
   admin.get('/posts', wrap(async (_req, res) => {
-    const { rows } = await query('SELECT * FROM posts ORDER BY updated_at DESC');
+    const { rows } = await query(
+      `SELECT p.*,
+         (SELECT COUNT(*)::int FROM post_reads r WHERE r.slug = p.slug) AS readers,
+         (SELECT COUNT(*)::int FROM post_claps c WHERE c.slug = p.slug) AS claps
+       FROM posts p ORDER BY updated_at DESC`,
+    );
     res.json({ posts: rows.map((r) => toPost(r)) });
   }));
 
@@ -200,6 +210,7 @@ export function createApp({
     const id = Number(req.params.id) || 0;
     const input = validatePostInput(req.body);
     const slug = await uniqueSlug(input.slug, id);
+    const before = (await query('SELECT slug FROM posts WHERE id = $1', [id])).rows[0];
     const { rows } = await query(
       `UPDATE posts SET
          slug = $1, title = $2, excerpt = $3, body = $4, cover_url = $5, tags = $6,
@@ -210,6 +221,11 @@ export function createApp({
       [slug, input.title, input.excerpt, input.body, input.coverUrl, input.tags, input.published, id, input.publishAt],
     );
     if (!rows[0]) throw new HttpError(404, 'Post not found.');
+    // A new address keeps the post's views and claps.
+    if (before && before.slug !== slug) {
+      await query('UPDATE post_reads SET slug = $1 WHERE slug = $2', [slug, before.slug]);
+      await query('UPDATE post_claps SET slug = $1 WHERE slug = $2', [slug, before.slug]);
+    }
     res.json({ post: toPost(rows[0], { withBody: true }) });
   }));
 
@@ -230,8 +246,10 @@ export function createApp({
   }));
 
   admin.delete('/posts/:id', wrap(async (req, res) => {
-    const { rowCount } = await query('DELETE FROM posts WHERE id = $1', [Number(req.params.id) || 0]);
-    if (!rowCount) throw new HttpError(404, 'Post not found.');
+    const { rows } = await query('DELETE FROM posts WHERE id = $1 RETURNING slug', [Number(req.params.id) || 0]);
+    if (!rows[0]) throw new HttpError(404, 'Post not found.');
+    await query('DELETE FROM post_reads WHERE slug = $1', [rows[0].slug]);
+    await query('DELETE FROM post_claps WHERE slug = $1', [rows[0].slug]);
     res.status(204).end();
   }));
 
@@ -240,6 +258,7 @@ export function createApp({
   api.use('/admin', admin);
   api.use(lifeRouter());
   api.use(videosRouter());
+  api.use(reactionsRouter(reactions));
 
   api.use((_req, _res, next) => next(new HttpError(404, 'Not found.')));
 

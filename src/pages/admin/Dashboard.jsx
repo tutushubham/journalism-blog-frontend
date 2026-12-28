@@ -89,7 +89,7 @@ export default function Dashboard() {
                     : p.published
                       ? `Published ${formatDate(p.publishedAt)}`
                       : `Draft, updated ${formatDate(p.updatedAt)}`}{' '}
-                  · {p.views} views
+                  · {p.readers ?? 0} {p.readers === 1 ? 'view' : 'views'} · {p.claps ?? 0} {p.claps === 1 ? 'clap' : 'claps'}
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2 text-sm">

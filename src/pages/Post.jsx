@@ -14,6 +14,8 @@ import { formatDateTime } from '../lib/schedule.js';
 import NotFound from './NotFound.jsx';
 import PostBody from '../components/blog/PostBody.jsx';
 import { findStaticPost } from '../content/posts.js';
+import Claps from '../components/blog/Claps.jsx';
+import { useReactions } from '../lib/useReactions.js';
 
 export default function Post() {
   const { slug } = useParams();
@@ -43,6 +45,9 @@ export default function Post() {
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
   const bodyRef = useRef(null);
+  // Drafts and scheduled posts have no reader numbers yet.
+  const live = state.status === 'ready' && post.published && !post.scheduled;
+  const { stats, toggleClap, busy } = useReactions(slug, { enabled: live, skipRead: Boolean(user) });
 
   if (state.status === 'loading') return <Spinner full />;
   if (state.status === 'error') {
@@ -69,6 +74,14 @@ export default function Post() {
           {post.publishedAt && <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>}
           <span aria-hidden="true">·</span>
           <span>{readingMinutes(post.body)} min read</span>
+          {stats && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                {new Intl.NumberFormat('en').format(stats.views)} {stats.views === 1 ? 'view' : 'views'}
+              </span>
+            </>
+          )}
           {user && !post.original && (
             <>
               <span aria-hidden="true">·</span>
@@ -108,6 +121,7 @@ export default function Post() {
         <ScrollLine target={bodyRef} offset={['start 40%', 'end 60%']} className="-left-10 hidden lg:block" />
         <PostBody html={html} />
       </div>
+      {live && <Claps stats={stats} onToggle={toggleClap} busy={busy} />}
       {post.tags?.length > 0 && (
         <ul className="mt-16 flex flex-wrap gap-2 border-t border-line pt-6">
           {post.tags.map((t) => (
