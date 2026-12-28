@@ -60,6 +60,22 @@ const SCHEMA = `
     at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
 
+  -- One row per browser that read a post for about 10 seconds, and per reader who clapped.
+  -- reader is a hash of a random id kept in the reader's browser; no IP is stored.
+  CREATE TABLE IF NOT EXISTS post_reads (
+    slug TEXT NOT NULL,
+    reader TEXT NOT NULL,
+    at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (slug, reader)
+  );
+
+  CREATE TABLE IF NOT EXISTS post_claps (
+    slug TEXT NOT NULL,
+    reader TEXT NOT NULL,
+    at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (slug, reader)
+  );
+
   CREATE INDEX IF NOT EXISTS idx_login_attempts_key ON login_attempts (key);
   CREATE INDEX IF NOT EXISTS idx_posts_published ON posts (published, published_at DESC);
   CREATE INDEX IF NOT EXISTS idx_posts_tags ON posts USING GIN (tags);

@@ -17,10 +17,10 @@ export async function serve(t, app) {
   t.after(() => server.close());
   await new Promise((resolve) => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
-  return async (path, { method = 'GET', body } = {}) => {
+  return async (path, { method = 'GET', body, headers = {} } = {}) => {
     const res = await fetch(base + path, {
       method,
-      headers: body ? { 'Content-Type': 'application/json' } : {},
+      headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers },
       body: body ? JSON.stringify(body) : undefined,
     });
     return { status: res.status, body: await res.json().catch(() => null) };
