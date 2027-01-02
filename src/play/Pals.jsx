@@ -105,6 +105,26 @@ function SchedulerPal() {
   );
 }
 
+// Stands in for an app that has no character of its own yet.
+export function BoxPal() {
+  return (
+    <Pal>
+      <g className="hop">
+        <path className="ink" d="M88 190v28h-12M132 190v28h12" />
+        <rect className="ink bright" x="48" y="78" width="124" height="112" rx="14" />
+        <path className="ink dark" d="M48 104h124" />
+        <g className="eyes">
+          <circle className="paper" cx="92" cy="138" r="12" />
+          <circle className="paper" cx="128" cy="138" r="12" />
+          <circle className="pupil" cx="94" cy="139" r="5" />
+          <circle className="pupil" cx="130" cy="139" r="5" />
+        </g>
+        <path className="ink thin dark" d="M101 162q9 8 18 0" />
+      </g>
+    </Pal>
+  );
+}
+
 export const pals = {
   calculator: CalculatorPal,
   'paddle-pals': PaddlePal,

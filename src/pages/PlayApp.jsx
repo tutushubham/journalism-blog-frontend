@@ -1,20 +1,12 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import Spinner from '../components/Spinner.jsx';
-import { playApps } from '../config/site.js';
+import { appUrl, playApps, site } from '../config/site.js';
+import AppFrame from '../play/AppFrame.jsx';
 import '../play/play.css';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 import NotFound from './NotFound.jsx';
 
-// Each app downloads when someone opens it, and sits in a frame that suits what it was built with.
-const apps = {
-  calculator: { App: lazy(() => import('../play/calculator/Calculator.jsx')), frame: 'frame-phone' },
-  'paddle-pals': { App: lazy(() => import('../play/paddle-pals/PaddlePals.jsx')), frame: 'frame-arcade' },
-  'tic-tac-toe': { App: lazy(() => import('../play/tic-tac-toe/TicTacToe.jsx')), frame: 'frame-paper' },
-};
-
 function Room({ app }) {
-  const { App, frame } = apps[app.slug];
   const navigate = useNavigate();
   useDocumentTitle(app.title);
 
@@ -33,11 +25,7 @@ function Room({ app }) {
       <div className="mt-4 grid items-center gap-x-14 gap-y-6 lg:grid-cols-[1fr_1.25fr]">
         <h1 className="brush ink-shadow text-[clamp(2.6rem,7vw,5rem)] leading-[1.02] lg:self-end">{app.title}</h1>
         <div className="flex justify-center pr-2 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <div className={`frame ${frame}`}>
-            <Suspense fallback={<Spinner />}>
-              <App />
-            </Suspense>
-          </div>
+          <AppFrame app={app} />
         </div>
         <div className="max-w-md lg:self-start">
           <p className="text-lg">{app.text}</p>
@@ -49,6 +37,14 @@ function Room({ app }) {
             ))}
           </ul>
           <p className="mt-5 font-mono text-xs leading-5 text-muted">{app.credit}</p>
+          <p className="mt-2 flex gap-5 font-display font-semibold">
+            <a href={`https://github.com/${site.github}/${app.repo}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center">
+              <span className="link-line">See the code</span>
+            </a>
+            <a href={appUrl(app)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center">
+              <span className="link-line">Open it full size</span>
+            </a>
+          </p>
         </div>
       </div>
     </div>

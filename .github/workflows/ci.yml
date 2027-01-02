@@ -18,5 +18,3 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      # The tic-tac-toe rules are written in Java. This fails if the built file no longer matches them.
-      - run: npm run build:rules && git diff --exit-code src/play/tic-tac-toe/rules.js

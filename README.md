@@ -16,13 +16,13 @@ Almost everything personal lives in `src/config/site.js`: the name, intro, socia
 
 ## The Play page
 
-Each app has its own folder in `src/play`, and that folder is the app's only source: the old repos (React-Native-Calculator, JavaScript-Pong and GameD-Tic-Tac-Toe) stay as they were. Their rules and sums have no drawing in them and are tested by `npm test`.
+The apps aren't in this repo. Each has its own, which tests, builds and publishes its web version to GitHub Pages, and `/play/<slug>` opens that page in a frame. So a change to an app shows up here by itself, and an app that breaks can only break its own frame.
 
-- **Calculator** is React Native. `vite.config.js` points `react-native` at React Native Web.
-- **Paddle Pals** is plain JavaScript on a canvas.
-- **Tic-tac-toe** has its rules in Java. After changing `Rules.java`, run `npm run build:rules` (it needs Java 17 or newer, and Maven) and commit the new `rules.js`.
+To add an app:
 
-To add an app, make its folder, then add it to `playApps` in `src/config/site.js`, to `pals` in `src/play/Pals.jsx` and to `apps` in `src/pages/PlayApp.jsx`.
+1. In its repo, add `.github/workflows/web.yml`, copied as it is from [JavaScript-Pong](https://github.com/tutushubham/JavaScript-Pong). It needs `npm test`, and an `npm run build` that leaves a web page in `dist/`.
+2. In that repo's settings, under Pages, set the source to GitHub Actions. GitHub Pages is free for public repos.
+3. Here, add an entry to `playApps` in `src/config/site.js`. It gets a plain box as its character until it has one in `src/play/Pals.jsx`.
 
 ## Running it locally
 

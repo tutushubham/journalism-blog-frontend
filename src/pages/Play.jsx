@@ -2,13 +2,13 @@ import { Link } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
 import { playApps } from '../config/site.js';
-import { pals } from '../play/Pals.jsx';
+import { BoxPal, pals } from '../play/Pals.jsx';
 import '../play/play.css';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 
 // One character on its piece of shelf. An app that isn't ready yet is only a picture.
 function Spot({ app }) {
-  const Pal = pals[app.slug];
+  const Pal = pals[app.slug] ?? BoxPal;
   const inside = (
     <>
       <Pal />

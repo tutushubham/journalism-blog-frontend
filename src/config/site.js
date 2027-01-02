@@ -159,31 +159,42 @@ export const life = [
   },
 ];
 
-// The apps on the Play shelf, in order. Each one's code is in src/play. One marked `soon` is shown but can't be opened.
+// The Play shelf. Each app lives in its own GitHub repo and publishes itself to GitHub Pages, so a change there shows
+// up here without touching this site. To add one, add an entry: `repo` is the repo's name, and `frame` is phone or arcade.
+// Its character on the shelf is in src/play/Pals.jsx. An app with `soon` is only a picture, and needs no repo yet.
+const appsHost = 'https://tutushubham.github.io';
+export const appUrl = (app) => `${appsHost}/${app.repo}/`;
+
 export const playApps = [
   {
     slug: 'calculator',
+    repo: 'React-Native-Calculator',
     title: 'Calculator',
     stack: 'React Native',
+    frame: 'phone',
     text: 'My React Native calculator from 2021, running as itself inside a phone.',
-    controls: ['Tap the keys', 'Or type the sum', 'Esc goes back'],
-    credit: 'React Native, drawn in the browser by React Native Web.',
+    controls: ['Tap the keys', 'Or click it and type the sum'],
+    credit: 'React Native and Expo, drawn in the browser by React Native Web.',
   },
   {
     slug: 'paddle-pals',
+    repo: 'JavaScript-Pong',
     title: 'Paddle Pals',
     stack: 'JavaScript canvas',
-    text: 'You against the computer, on a canvas inside a small arcade machine. Hit the ball near the end of your paddle to bend it.',
-    controls: ['Drag, or move the mouse', '↑ ↓ or W S', 'Space pauses', 'Esc goes back'],
+    frame: 'arcade',
+    text: 'You against the computer, first to ten. Hit the ball near the end of your paddle to bend it.',
+    controls: ['Move the mouse, or drag', '↑ ↓ or W S', 'Space pauses'],
     credit: "Plain JavaScript on a canvas. It began in 2019 as my project for Chris DeLeon's Udemy course, Code Your First Game.",
   },
   {
     slug: 'tic-tac-toe',
+    repo: 'GameD-Tic-Tac-Toe',
     title: 'Tic-tac-toe',
-    stack: 'Java',
-    text: 'My 2019 hackathon game, on a page of squared paper. Play the computer, or share the screen with a friend.',
-    controls: ['Tap a square', 'Arrow keys and Enter', 'Esc goes back'],
-    credit: 'The rules are written in Java and turned into JavaScript by TeaVM. The Android screen is redrawn for the web.',
+    stack: 'Java, Android',
+    frame: 'phone',
+    text: 'My 2019 Android game, where O is a basketball and X is a pair of bats. Play the computer, or share the screen with a friend.',
+    controls: ['Tap a square', 'Or use the arrow keys and Enter'],
+    credit: "The rules are the Android app's own Java, turned into JavaScript by TeaVM. The screens are redrawn for the web.",
   },
   { slug: 'who-runs-next', title: 'Who runs next?', soon: 'OS Scheduler, waiting its turn' },
 ];
