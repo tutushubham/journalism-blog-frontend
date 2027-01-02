@@ -87,8 +87,8 @@ export const about = {
     { title: 'ABV-IIITM Gwalior', detail: 'Integrated B.Tech and M.Tech, Information Technology', years: '2016 to 2021' },
     { title: 'The Army Public School', detail: 'Senior secondary, science', years: '2009 to 2016' },
   ],
-  // Year of the first Android internship, for the "years" counters.
-  since: 2018,
+  // Shown on Home, About and Projects, so the three always agree.
+  yearsBuilding: 6,
   skills: [
     'AI agents',
     'LLMs and RAG',

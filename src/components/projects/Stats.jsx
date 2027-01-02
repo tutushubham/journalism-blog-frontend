@@ -1,12 +1,10 @@
+import { about } from '../../config/site.js';
 import CountUp from '../motion/CountUp.jsx';
 import Reveal from '../motion/Reveal.jsx';
 
 // Live numbers worked out from the GitHub list each visit.
 export default function Stats({ repos }) {
   const stars = repos.reduce((n, r) => n + (r.stargazers_count || 0), 0);
-  const years = repos.map((r) => new Date(r.created_at).getFullYear());
-  const first = Math.min(...years);
-  const last = Math.max(...repos.map((r) => new Date(r.pushed_at).getFullYear()));
   const counts = new Map();
   repos.forEach((r) => r.language && counts.set(r.language, (counts.get(r.language) || 0) + 1));
   const langs = [...counts.entries()].sort((a, b) => b[1] - a[1]);
@@ -21,7 +19,7 @@ export default function Stats({ repos }) {
           { to: repos.length, text: 'public projects' },
           { to: stars, text: 'stars on GitHub' },
           { to: langs.length, text: 'languages used' },
-          { to: Number.isFinite(first) ? last - first + 1 : 0, text: Number.isFinite(first) ? `years building, ${first} to ${last}` : 'years building' },
+          { to: about.yearsBuilding, text: 'years building Android apps' },
         ].map((s) => (
           <div key={s.text} className="border-t-2 border-fg pt-3">
             <CountUp to={s.to} className="comic text-6xl sm:text-7xl" />

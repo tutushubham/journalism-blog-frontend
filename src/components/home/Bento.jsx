@@ -102,8 +102,8 @@ export default function Bento() {
             <p className="mt-2 text-sm text-muted">builds, down from over an hour, with Gradle plugins and CI/CD.</p>
           </div>
           <div>
-            <CountUp to={new Date().getFullYear() - about.since} suffix="+" className="comic text-6xl sm:text-7xl" />
-            <p className="mt-2 text-sm text-muted">years building Android apps, since my first internship in {about.since}.</p>
+            <CountUp to={about.yearsBuilding} className="comic text-6xl sm:text-7xl" />
+            <p className="mt-2 text-sm text-muted">years building Android apps.</p>
           </div>
         </div>
       </Card>
