@@ -36,7 +36,7 @@ export default function Play() {
       <PageHeader eyebrow="Try something" title="Play">
         Small things I made while learning, tidied up so you can try them right here. Pick someone off the shelf.
       </PageHeader>
-      <Reveal as="ul" className="shelf">
+      <Reveal as="ul" className="shelf sm:-mt-10">
         {playApps.map((app) => (
           <li key={app.slug}>
             <Spot app={app} />

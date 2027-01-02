@@ -109,5 +109,5 @@ export const pals = {
   calculator: CalculatorPal,
   'paddle-pals': PaddlePal,
   'tic-tac-toe': TicTacToePal,
-  'os-scheduler': SchedulerPal,
+  'who-runs-next': SchedulerPal,
 };

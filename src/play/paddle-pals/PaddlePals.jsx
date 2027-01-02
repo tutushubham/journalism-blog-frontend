@@ -130,7 +130,7 @@ export default function PaddlePals() {
           className="block aspect-[4/3] w-full touch-none rounded-xl border-2 border-fg bg-[#0e0e0c]"
         />
         {message && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-xl bg-[#0e0e0c]/70 text-[#efebe3]">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-14 rounded-xl bg-[#0e0e0c]/70 text-[#efebe3]">
             <p role="status" className="comic text-4xl sm:text-5xl">
               {message.title}
             </p>

@@ -185,7 +185,7 @@ export const playApps = [
     controls: ['Tap a square', 'Arrow keys and Enter', 'Esc goes back'],
     credit: 'The rules are written in Java and turned into JavaScript by TeaVM. The Android screen is redrawn for the web.',
   },
-  { slug: 'os-scheduler', title: 'OS Scheduler', soon: 'Still waiting its turn' },
+  { slug: 'who-runs-next', title: 'Who runs next?', soon: 'OS Scheduler, waiting its turn' },
 ];
 
 // Newest work, shown first on Home and Projects. These repos are public, so each card links to its code.
