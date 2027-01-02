@@ -105,6 +105,97 @@ function SchedulerPal() {
   );
 }
 
+function BugPal() {
+  return (
+    <Pal>
+      <path className="ink thin" d="M14 34h60M14 62h38M14 90h50" opacity="0.45" />
+      <g className="hop">
+        <path className="ink" d="M62 132l-26-14M58 162H28M66 190l-22 24M158 132l26-14M162 162h30M154 190l22 24" />
+        <path className="ink" d="M94 92q-8-22-24-26M126 92q8-22 24-26" />
+        <ellipse className="ink bright" cx="110" cy="164" rx="54" ry="52" />
+        <path className="ink dark" d="M110 130v84" />
+        <circle className="pupil" cx="84" cy="170" r="8" />
+        <circle className="pupil" cx="136" cy="170" r="8" />
+        <circle className="pupil" cx="90" cy="196" r="6" />
+        <circle className="pupil" cx="130" cy="196" r="6" />
+        <path className="ink body" d="M70 126a40 36 0 0 1 80 0q-40 16-80 0z" />
+        <g className="eyes">
+          <circle className="paper" cx="95" cy="114" r="10" />
+          <circle className="paper" cx="125" cy="114" r="10" />
+          <circle className="pupil" cx="97" cy="115" r="5" />
+          <circle className="pupil" cx="127" cy="115" r="5" />
+        </g>
+      </g>
+    </Pal>
+  );
+}
+
+function TalkingPal() {
+  return (
+    <Pal>
+      <path className="ink" d="M78 178q32 44 64 0" />
+      <g className="hop">
+        <rect className="ink body" x="8" y="120" width="78" height="66" rx="10" />
+        <path className="ink" d="M47 186v32M28 218h38" />
+        <g className="eyes">
+          <circle className="solid" cx="34" cy="146" r="6" />
+          <circle className="solid" cx="60" cy="146" r="6" />
+        </g>
+        <path className="ink thin" d="M38 164q9 8 18 0" />
+        <path className="ink bright" d="M22 40h56a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H54l-12 16V84H22a10 10 0 0 1-10-10V50a10 10 0 0 1 10-10z" />
+        <text className="comic pupil" x="50" y="71" fontSize="24" textAnchor="middle">hi!</text>
+      </g>
+      <g className="hop hop-late">
+        <rect className="ink bright" x="134" y="120" width="78" height="66" rx="10" />
+        <path className="ink" d="M173 186v32M154 218h38" />
+        <g className="eyes">
+          <circle className="pupil" cx="160" cy="146" r="6" />
+          <circle className="pupil" cx="186" cy="146" r="6" />
+        </g>
+        <path className="ink thin dark" d="M164 164q9 8 18 0" />
+      </g>
+    </Pal>
+  );
+}
+
+function ListPal() {
+  return (
+    <Pal>
+      <g className="hop">
+        <path className="ink" d="M88 188v30h-12M132 188v30h12M48 130q-22 2-30 24M172 130q20-4 30-26" />
+        <rect className="ink body" x="48" y="40" width="124" height="150" rx="14" />
+        <rect className="ink bright" x="82" y="28" width="56" height="24" rx="8" />
+        <g className="eyes">
+          <circle className="solid" cx="92" cy="80" r="6" />
+          <circle className="solid" cx="128" cy="80" r="6" />
+        </g>
+        <path className="ink thin" d="M101 94q9 8 18 0" />
+        <path className="ink" d="M66 126l7 7 13-15M66 160l7 7 13-15" />
+        <path className="ink thin" d="M102 128h50M102 162h36" />
+      </g>
+    </Pal>
+  );
+}
+
+function MazePal() {
+  return (
+    <Pal>
+      <rect className="ink body" x="14" y="46" width="192" height="172" rx="12" />
+      <path className="ink" d="M14 104h62M76 104v40M132 46v62h40M206 150h-66M108 218v-40H52" />
+      <g className="hop">
+        <circle className="ink bright" cx="106" cy="144" r="26" />
+        <g className="eyes">
+          <circle className="paper" cx="97" cy="139" r="8" />
+          <circle className="paper" cx="115" cy="139" r="8" />
+          <circle className="pupil" cx="99" cy="140" r="4" />
+          <circle className="pupil" cx="117" cy="140" r="4" />
+        </g>
+        <path className="ink thin dark" d="M100 154q6 5 12 0" />
+      </g>
+    </Pal>
+  );
+}
+
 // Stands in for an app that has no character of its own yet.
 export function BoxPal() {
   return (
@@ -130,4 +221,8 @@ export const pals = {
   'paddle-pals': PaddlePal,
   'tic-tac-toe': TicTacToePal,
   'who-runs-next': SchedulerPal,
+  heisenbugs: BugPal,
+  'two-programs-talking': TalkingPal,
+  'task-list': ListPal,
+  maze: MazePal,
 };

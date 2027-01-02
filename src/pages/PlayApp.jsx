@@ -9,6 +9,8 @@ import NotFound from './NotFound.jsx';
 function Room({ app }) {
   const navigate = useNavigate();
   useDocumentTitle(app.title);
+  // An app with two halves side by side gets the whole width, above its text.
+  const wide = app.frame === 'desk';
 
   useEffect(() => {
     // Escape goes back to the shelf, unless the phone menu is open and will take it.
@@ -22,9 +24,9 @@ function Room({ app }) {
       <Link to="/play" data-cursor="Back" className="inline-flex min-h-11 items-center font-display font-semibold">
         <span className="link-line">← Back to the shelf</span>
       </Link>
-      <div className="mt-4 grid items-center gap-x-14 gap-y-6 lg:grid-cols-[1fr_1.25fr]">
+      <div className={`mt-4 grid items-center gap-x-14 gap-y-6 ${wide ? '' : 'lg:grid-cols-[1fr_1.25fr]'}`}>
         <h1 className="brush ink-shadow text-[clamp(2.6rem,7vw,5rem)] leading-[1.02] lg:self-end">{app.title}</h1>
-        <div className="flex justify-center pr-2 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className={`flex justify-center pr-2 ${wide ? '' : 'lg:col-start-2 lg:row-span-2 lg:row-start-1'}`}>
           <AppFrame app={app} />
         </div>
         <div className="max-w-md lg:self-start">
