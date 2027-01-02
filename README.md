@@ -4,6 +4,7 @@ Shubham Bhattacharyya's portfolio, projects, blog and life, in one site. Each pa
 
 - **About**: work, education and skills.
 - **Projects**: pulled live from GitHub, with favourites shown first.
+- **Play**: a few small apps and games that run in the page.
 - **Blog**: posts written in Markdown from a private dashboard.
 - **Life**: running, treks, music, food and videos, linking out to Instagram and YouTube.
 
@@ -11,7 +12,17 @@ Built with React 19, Vite, Tailwind CSS 4 and React Router 7. The blog's backend
 
 ## Editing the content
 
-Almost everything personal lives in `src/config/site.js`: the name, intro, social links, the sections, the About page, the Life page and which GitHub repos are featured. Lines marked `TODO` still need filling in.
+Almost everything personal lives in `src/config/site.js`: the name, intro, social links, the sections, the About page, the Play shelf, the Life page and which GitHub repos are featured. Lines marked `TODO` still need filling in.
+
+## The Play page
+
+The apps aren't in this repo. Each has its own, which tests, builds and publishes its web version to GitHub Pages, and `/play/<slug>` opens that page in a frame. So a change to an app shows up here by itself, and an app that breaks can only break its own frame.
+
+To add an app:
+
+1. In its repo, add `.github/workflows/web.yml`, copied as it is from [JavaScript-Pong](https://github.com/tutushubham/JavaScript-Pong). It needs `npm test`, and an `npm run build` that leaves a web page in `dist/`.
+2. In that repo's settings, under Pages, set the source to GitHub Actions. GitHub Pages is free for public repos.
+3. Here, add an entry to `playApps` in `src/config/site.js`. It gets a plain box as its character until it has one in `src/play/Pals.jsx`.
 
 ## Running it locally
 

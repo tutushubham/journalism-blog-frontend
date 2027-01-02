@@ -283,7 +283,7 @@ export default function Life() {
 
   return (
     <>
-      <PageHeader eyebrow="Life" index="04" title="Off the keyboard">
+      <PageHeader eyebrow="Life" index="05" title="Off the keyboard">
         Running, mountains, music and food. The parts of life that happen away from a screen.
       </PageHeader>
 
