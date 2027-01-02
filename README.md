@@ -4,6 +4,7 @@ Shubham Bhattacharyya's portfolio, projects, blog and life, in one site. Each pa
 
 - **About**: work, education and skills.
 - **Projects**: pulled live from GitHub, with favourites shown first.
+- **Play**: a few small apps and games that run in the page.
 - **Blog**: posts written in Markdown from a private dashboard.
 - **Life**: running, treks, music, food and videos, linking out to Instagram and YouTube.
 
@@ -11,7 +12,17 @@ Built with React 19, Vite, Tailwind CSS 4 and React Router 7. The blog's backend
 
 ## Editing the content
 
-Almost everything personal lives in `src/config/site.js`: the name, intro, social links, the sections, the About page, the Life page and which GitHub repos are featured. Lines marked `TODO` still need filling in.
+Almost everything personal lives in `src/config/site.js`: the name, intro, social links, the sections, the About page, the Play shelf, the Life page and which GitHub repos are featured. Lines marked `TODO` still need filling in.
+
+## The Play page
+
+Each app has its own folder in `src/play`, and that folder is the app's only source: the old repos (React-Native-Calculator, JavaScript-Pong and GameD-Tic-Tac-Toe) stay as they were. Their rules and sums have no drawing in them and are tested by `npm test`.
+
+- **Calculator** is React Native. `vite.config.js` points `react-native` at React Native Web.
+- **Paddle Pals** is plain JavaScript on a canvas.
+- **Tic-tac-toe** has its rules in Java. After changing `Rules.java`, run `npm run build:rules` (it needs Java 17 or newer, and Maven) and commit the new `rules.js`.
+
+To add an app, make its folder, then add it to `playApps` in `src/config/site.js`, to `pals` in `src/play/Pals.jsx` and to `apps` in `src/pages/PlayApp.jsx`.
 
 ## Running it locally
 

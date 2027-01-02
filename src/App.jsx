@@ -8,6 +8,8 @@ import Home from './pages/Home.jsx';
 // Every page but the home page loads on first visit to it, so phones download less up front.
 const About = lazy(() => import('./pages/About.jsx'));
 const Projects = lazy(() => import('./pages/Projects.jsx'));
+const Play = lazy(() => import('./pages/Play.jsx'));
+const PlayApp = lazy(() => import('./pages/PlayApp.jsx'));
 const Blog = lazy(() => import('./pages/Blog.jsx'));
 const Post = lazy(() => import('./pages/Post.jsx'));
 const Life = lazy(() => import('./pages/Life.jsx'));
@@ -36,6 +38,8 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="about" element={<About />} />
           <Route path="projects" element={<Projects />} />
+          <Route path="play" element={<Play />} />
+          <Route path="play/:slug" element={<PlayApp />} />
           <Route path="blog" element={<Blog />} />
           <Route path="blog/tag/:tag" element={<Blog />} />
           <Route path="blog/:slug" element={<Post />} />

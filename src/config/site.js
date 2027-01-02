@@ -26,6 +26,7 @@ export const site = {
 export const sections = [
   { to: '/about', label: 'About', blurb: 'Who I am, where I work and what I do outside it.' },
   { to: '/projects', label: 'Projects', blurb: 'Apps, games and experiments, straight from GitHub.' },
+  { to: '/play', label: 'Play', blurb: 'A few small apps and games you can try right here.' },
   { to: '/blog', label: 'Blog', blurb: 'Notes on Android, engineering and the things I learn.' },
   { to: '/life', label: 'Life', blurb: 'Running, treks, music and food, away from the keyboard.' },
 ];
@@ -156,6 +157,35 @@ export const life = [
     text: 'Four YouTube channels: music, running, travel and tech.',
     links: [YT.music, YT.running, YT.travel, YT.tech],
   },
+];
+
+// The apps on the Play shelf, in order. Each one's code is in src/play. One marked `soon` is shown but can't be opened.
+export const playApps = [
+  {
+    slug: 'calculator',
+    title: 'Calculator',
+    stack: 'React Native',
+    text: 'My React Native calculator from 2021, running as itself inside a phone.',
+    controls: ['Tap the keys', 'Or type the sum', 'Esc goes back'],
+    credit: 'React Native, drawn in the browser by React Native Web.',
+  },
+  {
+    slug: 'paddle-pals',
+    title: 'Paddle Pals',
+    stack: 'JavaScript canvas',
+    text: 'You against the computer, on a canvas inside a small arcade machine. Hit the ball near the end of your paddle to bend it.',
+    controls: ['Drag, or move the mouse', '↑ ↓ or W S', 'Space pauses', 'Esc goes back'],
+    credit: "Plain JavaScript on a canvas. It began in 2019 as my project for Chris DeLeon's Udemy course, Code Your First Game.",
+  },
+  {
+    slug: 'tic-tac-toe',
+    title: 'Tic-tac-toe',
+    stack: 'Java',
+    text: 'My 2019 hackathon game, on a page of squared paper. Play the computer, or share the screen with a friend.',
+    controls: ['Tap a square', 'Arrow keys and Enter', 'Esc goes back'],
+    credit: 'The rules are written in Java and turned into JavaScript by TeaVM. The Android screen is redrawn for the web.',
+  },
+  { slug: 'os-scheduler', title: 'OS Scheduler', soon: 'Still waiting its turn' },
 ];
 
 // Newest work, shown first on Home and Projects. These repos are public, so each card links to its code.
