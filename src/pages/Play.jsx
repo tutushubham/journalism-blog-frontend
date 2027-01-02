@@ -33,7 +33,7 @@ export default function Play() {
   useDocumentTitle('Play');
   return (
     <div className="mx-auto max-w-6xl pb-10">
-      <PageHeader eyebrow="Play" index="03" title="Try something">
+      <PageHeader eyebrow="Try something" index="03" title="Play">
         Small things I made while learning, tidied up so you can try them right here. Pick someone off the shelf.
       </PageHeader>
       <Reveal as="ul" className="shelf sm:-mt-10">
