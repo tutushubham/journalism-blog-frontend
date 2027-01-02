@@ -12,6 +12,7 @@
     "dev:api": "node --watch server/dev.js",
     "build": "vite build",
     "preview": "vite preview",
+    "build:rules": "mvn -B -q -f src/play/tic-tac-toe/java prepare-package",
     "lint": "eslint .",
     "test": "node --test \"server/**/*.test.js\" \"src/**/*.test.js\""
   },
