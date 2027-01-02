@@ -197,7 +197,47 @@ export const playApps = [
     credit:
       "First made with Chinmay Rane in 2018 for an IOSD hackathon. I built this version in 2019 and brought it up to date in 2027. The rules are the Android app's own Java, turned into JavaScript by TeaVM, and the screens are redrawn for the web.",
   },
-  { slug: 'who-runs-next', title: 'Who runs next?', soon: 'OS Scheduler, waiting its turn' },
+  {
+    slug: 'who-runs-next',
+    repo: 'who-runs-next',
+    title: 'Who runs next?',
+    stack: 'Kotlin, Compose',
+    frame: 'desk',
+    text: 'Give the same jobs to a processor and to an AI server, and see who each one picks, one step at a time.',
+    controls: ['Play, or ← → for one step', 'Change the rule', 'Add your own jobs'],
+    credit: 'Kotlin and Compose Multiplatform, compiled to WebAssembly. It began in 2018 as an Android app that I never finished.',
+  },
+  {
+    slug: 'heisenbugs',
+    repo: 'Python-Alien-Invasion-game',
+    title: 'Heisenbugs',
+    stack: 'Python, pygame',
+    frame: 'phone',
+    text: 'Bugs march down a page of code. Some vanish when you line up right below them, so aim from memory.',
+    controls: ['Drag, or ← →', 'Hold, or press space, to shoot'],
+    credit: "Python and pygame in the browser, through Pyodide. I built it in 2019 by following the Alien Invasion project in Eric Matthes's book Python Crash Course.",
+  },
+  {
+    slug: 'two-programs-talking',
+    repo: 'Python-Socket-Programs',
+    title: 'Two programs talking',
+    stack: 'Python sockets',
+    frame: 'desk',
+    text: 'Two small Python programs send each other messages over a pretend network. The line that is running lights up on each side.',
+    controls: ['Type and press Enter', 'Slow the cable down', 'Or cut it'],
+    credit: 'Real Python in the browser, through Pyodide. I wrote the two programs in 2019. Chinmay Rane and Yash Naik helped tidy them in 2020.',
+  },
+  {
+    slug: 'task-list',
+    repo: 'Flask-CRUD-Task-App',
+    title: 'Task list',
+    stack: 'Python, Flask',
+    frame: 'phone',
+    text: 'A small to-do list. The whole Flask app, with its database, runs inside your browser, and your tasks stay there.',
+    controls: ['Type a task and press Enter', 'Tick it off when it is done'],
+    credit: 'Flask and SQLite in the browser, through Pyodide. I built it in 2019 by following the Task Master tutorial.',
+  },
+  { slug: 'maze', title: 'Maze', soon: 'Unity, coming soon' },
 ];
 
 // Newest work, shown first on Home and Projects. These repos are public, so each card links to its code.

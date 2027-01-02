@@ -35,7 +35,7 @@ export default function AppFrame({ app }) {
             <iframe
               src={src}
               title={app.title}
-              sandbox="allow-scripts allow-same-origin"
+              sandbox="allow-scripts allow-same-origin allow-forms"
               referrerPolicy="no-referrer"
               onLoad={() => setLoaded(true)}
               className={`app-window relative ${loaded ? '' : 'opacity-0'}`}

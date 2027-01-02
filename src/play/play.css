@@ -118,3 +118,10 @@ a:is(:hover, :focus-visible) > .pal .face { opacity: 0; }
 }
 .frame-arcade > * { container-type: inline-size; }
 .frame-arcade .app-window { height: calc(75cqw + 64px); }
+/* The whole width, for an app with two halves side by side. */
+.frame-desk {
+  width: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.frame-desk .app-window { height: clamp(32rem, 80vh, 50rem); }
