@@ -36,7 +36,7 @@ export default function Blog() {
 
   return (
     <>
-      <PageHeader eyebrow="Blog" index="03" title={tag ? `#${tag}` : 'Writing'}>
+      <PageHeader eyebrow="Blog" index="04" title={tag ? `#${tag}` : 'Writing'}>
         {tag ? (
           <Link to="/blog" className="link-line text-base text-fg">
             ← All posts
