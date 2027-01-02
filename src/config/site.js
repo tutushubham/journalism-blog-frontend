@@ -162,7 +162,7 @@ export const life = [
 // The Play shelf. Each app lives in its own GitHub repo and publishes itself to GitHub Pages, so a change there shows
 // up here without touching this site. To add one, add an entry: `repo` is the repo's name, and `frame` is phone or arcade.
 // Its character on the shelf is in src/play/Pals.jsx. An app with `soon` is only a picture, and needs no repo yet.
-const appsHost = 'https://tutushubham.github.io';
+const appsHost = ''; // preview only: copies of the apps, until they're published
 export const appUrl = (app) => `${appsHost}/${app.repo}/`;
 
 export const playApps = [

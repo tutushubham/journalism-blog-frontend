@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pong</title>
+<style>
+body { margin: 0; height: 100vh; height: 100dvh; display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: center; background: black; color: white; font-family: sans-serif; }
+/* as wide as fits, while leaving room for the row under it */
+canvas { grid-column: 1 / -1; justify-self: center; width: min(100%, (100vh - 64px) * 4 / 3); border: 1px solid #555; box-sizing: border-box; touch-action: none; }
+p { margin: 0 0 0 16px; }
+button { min-height: 44px; margin: 8px 16px; padding: 0 20px; border: 2px solid white; border-radius: 22px; background: black; color: white; font: inherit; }
+:focus-visible { outline: 3px solid red; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="800" height="600" role="img" aria-label="The board. Your paddle is on the left."></canvas>
+<p id="score" role="status">You 0, computer 0</p>
+<button id="playButton">Play</button>
+
+<script type="text/javascript">
+var canvas;
+var canvasContext;
+var ballX =250;
+var ballSpeedX = 10;
+var ballY =100;
+var ballSpeedY = 10;
+
+var player1Score =0 ;
+var player2Score =0 ;
+const WIN = 10;
+
+var showWin = false;
+var playing = false;
+
+var paddle1Y = 250;
+var paddle2Y = 250;
+const PADDLE_HEIGHT = 100;
+const PADDLE_SPEED = 20;
+var paddle1Move = 0; //-1 while the up key is held, 1 for down
+const PADDLE_THICKNESS = 10;
+const BALL_RADIUS = 10;
+
+function calculateMousePos(evt){
+
+	var rect = canvas.getBoundingClientRect();
+	// the canvas can be shown smaller than it is, so screen pixels become board pixels
+	var mouseX = (evt.clientX - rect.left) * canvas.width / rect.width;
+	var mouseY = (evt.clientY - rect.top) * canvas.height / rect.height;
+	return {
+		x:mouseX,
+		y:mouseY
+	};
+}
+
+function keepOnBoard(paddleY){
+	return Math.min(Math.max(paddleY, 0), canvas.height - PADDLE_HEIGHT);
+}
+
+function movePaddle(evt){
+	var mousePos = calculateMousePos(evt);
+	paddle1Y = keepOnBoard(mousePos.y - (PADDLE_HEIGHT/2));
+}
+
+function handleMouseClick(evt){
+	if(showWin){
+		player1Score =0;
+		player2Score =0;
+		showWin = false;
+	}
+	setPlaying(true);
+}
+
+const KEYS = { ArrowUp: -1, w: -1, ArrowDown: 1, s: 1 };
+
+function handleKeyDown(evt){
+	if(evt.key in KEYS && playing){
+		paddle1Move = KEYS[evt.key];
+		evt.preventDefault(); //the arrows would scroll the page
+	}
+	//on the button, the space bar presses it anyway
+	else if(evt.key === ' ' && !evt.repeat && evt.target.id !== 'playButton'){
+		document.getElementById('playButton').click();
+		evt.preventDefault();
+	}
+}
+
+function setPlaying(play){
+	playing = play;
+	paddle1Move = 0;
+	var button = document.getElementById('playButton');
+	button.textContent = playing ? 'Pause' : showWin ? 'Play again' : 'Play';
+	showScore();
+}
+
+//the same words for a screen reader, which can't see the board
+function showScore(){
+	var text = 'You ' + player1Score + ', computer ' + player2Score;
+	if(showWin){
+		text += player1Score >= WIN ? '. You won!' : '. The computer won!';
+	}
+	document.getElementById('score').textContent = text;
+}
+
+window.onload = function(){
+	
+	canvas = document.getElementById('gameCanvas');
+	canvasContext = canvas.getContext('2d');
+	var framesPerSecond  = 30;
+	var lastTime = performance.now();
+	requestAnimationFrame(function nextFrame(now){
+			//speeds are for 30 frames a second; a screen that draws 60 moves half as far each time
+			var frames = (now - lastTime) * framesPerSecond / 1000;
+			lastTime = now;
+			moveEverything(Math.min(frames, 2));
+			drawEverything();
+			requestAnimationFrame(nextFrame);
+	});
+
+	canvas.addEventListener('pointerdown', function(evt){
+			canvas.setPointerCapture(evt.pointerId); //a finger can slide off the board and keep hold
+			handleMouseClick(evt);
+			movePaddle(evt);
+	});
+	document.getElementById('playButton').addEventListener('click', function(evt){
+			if(playing){
+				setPlaying(false);
+			}
+			else{
+				handleMouseClick(evt);
+			}
+	});
+	document.addEventListener('keydown', handleKeyDown);
+	document.addEventListener('keyup', function(evt){
+			if(KEYS[evt.key] === paddle1Move){
+				paddle1Move = 0;
+			}
+	});
+	//nobody is watching once another window is in front
+	window.addEventListener('blur', function(){
+			setPlaying(false);
+	});
+	
+	canvas.addEventListener('pointermove', movePaddle);
+
+}
+
+function ballReset(){
+
+	if(player1Score >= WIN || player2Score >= WIN){
+		showWin = true;
+		setPlaying(false);
+	}
+	showScore();
+
+	ballSpeedX = -ballSpeedX;
+	ballSpeedY = (Math.random() - 0.5) * 12;
+	ballX = canvas.width/2;
+	ballY = canvas.height/2;
+
+}
+
+function computerMovement(frames){
+
+	var paddle2YCenter = paddle2Y + PADDLE_HEIGHT/2;
+
+	if(paddle2YCenter < ballY - 35){
+		paddle2Y +=6 * frames;
+	}
+	else if(paddle2YCenter > ballY + 35) {
+		paddle2Y -=6 * frames;
+	}
+	paddle2Y = keepOnBoard(paddle2Y);
+}
+
+//true when any part of the ball is level with the paddle
+function hits(paddleY){
+	return ballY > paddleY - BALL_RADIUS && ballY < paddleY + PADDLE_HEIGHT + BALL_RADIUS;
+}
+
+//moves the game on by some frames of a 30th of a second, usually less than one
+function moveEverything(frames){
+	if(!playing){
+		return;
+	}
+	paddle1Y = keepOnBoard(paddle1Y + paddle1Move * PADDLE_SPEED * frames);
+	computerMovement(frames);
+
+	ballX += ballSpeedX * frames;
+	ballY += ballSpeedY * frames;
+
+	if(ballX < PADDLE_THICKNESS + BALL_RADIUS && ballSpeedX < 0){
+		if(hits(paddle1Y)){
+			ballSpeedX = -ballSpeedX;
+			var deltaY = ballY -  (paddle1Y + PADDLE_HEIGHT/2);
+			ballSpeedY = deltaY * 0.35;
+		}
+		else if(ballX < 0){
+			player2Score++;
+			ballReset();
+			
+		}
+	}
+	if(ballX > canvas.width - PADDLE_THICKNESS - BALL_RADIUS && ballSpeedX > 0){
+		if(hits(paddle2Y)){
+			ballSpeedX = -ballSpeedX;
+			var deltaY = ballY -  (paddle2Y + PADDLE_HEIGHT/2);
+			ballSpeedY = deltaY * 0.35;
+		}
+		else if(ballX > canvas.width){
+			player1Score++;
+			ballReset();
+			
+		}
+	}
+
+	if(ballY < BALL_RADIUS && ballSpeedY < 0){
+		ballSpeedY = -ballSpeedY;
+	}
+	if(ballY > canvas.height - BALL_RADIUS && ballSpeedY > 0){
+		ballSpeedY = -ballSpeedY;
+	}
+
+
+}
+
+function drawNet(){
+	for (var i =0 ; i < canvas.height; i+=40) {
+		colorRect(canvas.width/2-1, i, 2, 20, 'white');
+	}
+}
+
+function drawEverything(){
+	//black screen
+	colorRect(0,0,canvas.width,canvas.height,'black');
+
+	drawNet();
+	//left player
+	colorRect(0,paddle1Y,PADDLE_THICKNESS,PADDLE_HEIGHT,'white');
+	colorRect(canvas.width-PADDLE_THICKNESS,paddle2Y,PADDLE_THICKNESS,PADDLE_HEIGHT,'white');
+	colorCircle(ballX, ballY, BALL_RADIUS, 'red');
+	
+	canvasContext.fillStyle = "white";
+	canvasContext.font = "48px sans-serif";
+	canvasContext.textAlign = "center";
+	canvasContext.fillText(player1Score, 200, 80);
+	canvasContext.fillText(player2Score, canvas.width-200, 80);
+
+	if(!playing){
+		//a dark patch, so the net doesn't run through the words
+		colorRect(canvas.width/2 - 180, canvas.height/2 - 130, 360, 200, 'black');
+		canvasContext.fillStyle = "white";
+		if(showWin){
+			canvasContext.fillText(player1Score >= WIN ? "You Won!" : "Computer Won!", canvas.width/2, canvas.height/2 - 60);
+		}
+		canvasContext.fillText("Click to Play", canvas.width/2, 30+ canvas.height/2 );
+	}
+}
+
+function colorCircle(centerX, centerY, radius, drawColor){
+	//ball
+	canvasContext.fillStyle = drawColor;
+	canvasContext.beginPath();
+	canvasContext.arc(centerX, centerY, radius, 0, Math.PI*2, true);
+	canvasContext.fill();
+}
+
+function colorRect(leftX, topY, width, height, drawColor){
+	//console.log("rect chala");
+	canvasContext.fillStyle = drawColor;
+	canvasContext.fillRect(leftX, topY, width, height);
+}
+
+</script>
+</body>
+</html>

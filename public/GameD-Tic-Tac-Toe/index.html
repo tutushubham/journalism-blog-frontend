@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic-Tac-Toe</title>
+<style>
+/* The colours and the layout come from the Android app's two screens. */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; background: linear-gradient(135deg, #37474f 50%, #455a64 50%); color: white; font: 16px/1.3 system-ui, sans-serif; }
+main { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 12px; padding: 12px; text-align: center; }
+[hidden] { display: none !important; }
+h1 { width: 100%; padding: 12px; background: #d81b60; font-size: 18px; letter-spacing: 1px; text-align: center; box-shadow: 0 3px 8px rgb(0 0 0 / .4); }
+h2 { font-size: 24px; text-shadow: 0 4px 5px rgb(0 0 0 / .5); }
+button { min-height: 44px; border: 0; color: inherit; font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid #08e8de; outline-offset: 3px; }
+svg { display: block; width: 100%; height: 100%; }
+
+.cards, .players, .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 16px; }
+.card { width: 100px; height: 100px; padding: 12px; border-radius: 3px 10px 8px; background: white; box-shadow: 5px 5px 0 #263238; }
+.choice { padding: 0 16px; border: 2px solid white; border-radius: 22px; background: transparent; }
+.choice[aria-pressed=true] { background: white; color: #263238; }
+
+#board { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 10px; width: min(100%, 300px, 100vh - 270px); min-width: 180px; min-height: 0; aspect-ratio: 1; }
+.block { min-height: 0; padding: 12%; background: white; }
+.block[aria-disabled=true] { cursor: default; }
+.taken { border-radius: 4px; box-shadow: 0 6px 10px rgb(0 0 0 / .5); transform: scale(1.06); }
+.faded { opacity: .5; }
+.players span { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.players svg { width: 32px; height: 32px; padding: 3px; border-radius: 3px; background: white; }
+.turn { text-decoration: underline 3px #08e8de; text-underline-offset: 5px; }
+#result { min-height: 34px; font-size: 26px; font-weight: 700; }
+.actions button { padding: 0 4px; background: transparent; font-size: 16px; font-weight: 700; text-shadow: 0 4px 5px rgb(0 0 0 / .5); }
+@media (prefers-reduced-motion: no-preference) { .block, .card { transition: transform .2s, box-shadow .2s, opacity .2s; } .card:hover { transform: scale(1.1); } }
+</style>
+</head>
+<body>
+
+<!-- The same two drawings as in the app: res/drawable/bbbb.xml and baseball.xml. -->
+<svg hidden>
+  <symbol id="basketball" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="46" fill="#f4511e"/>
+    <path d="M50 4V96M4 50H96M18 17Q42 50 18 83M82 17Q58 50 82 83" fill="none" stroke="#263238" stroke-width="5"/>
+  </symbol>
+  <symbol id="baseball" viewBox="0 0 100 100">
+    <g fill="#283593">
+      <path transform="rotate(-45 50 50)" d="M47 102L42 30Q40-8 50-8Q60-8 58 30L53 102zM43 104a7 5 0 1 1 14 0a7 5 0 1 1-14 0z"/>
+      <path transform="rotate(45 50 50)" stroke="white" stroke-width="3" d="M47 102L42 30Q40-8 50-8Q60-8 58 30L53 102zM43 104a7 5 0 1 1 14 0a7 5 0 1 1-14 0z"/>
+    </g>
+  </symbol>
+</svg>
+
+<h1>T.I.C.-T.A.C.-T.O.E.</h1>
+
+<main id="homepage">
+  <div class="cards" role="group" aria-label="Who plays">
+    <button class="choice" data-alone="yes" aria-pressed="true">Play the computer</button>
+    <button class="choice" data-alone="" aria-pressed="false">Two players</button>
+  </div>
+  <h2>Choose symbol for Player 1</h2>
+  <div class="cards">
+    <button class="card" data-symbol="basketball" aria-label="Basketball"><svg aria-hidden="true"><use href="#basketball"/></svg></button>
+    <button class="card" data-symbol="baseball" aria-label="Baseball bats"><svg aria-hidden="true"><use href="#baseball"/></svg></button>
+  </div>
+</main>
+
+<main id="game" hidden>
+  <div id="board" role="group" aria-label="Board"></div>
+  <div class="players">
+    <span id="p1"><b></b><svg aria-hidden="true"><use/></svg></span>
+    <span id="p2"><b></b><svg aria-hidden="true"><use/></svg></span>
+  </div>
+  <p id="result" role="status"></p>
+  <div class="actions">
+    <button id="new">New Game</button>
+    <button id="restart">Restart Game</button>
+  </div>
+</main>
+
+<script type="module">
+// The rules are the app's own Java, turned into JavaScript. This page is only the screen.
+import * as game from './game.js';
+
+const $ = (id) => document.getElementById(id);
+const SPOKEN = { basketball: 'Basketball', baseball: 'Baseball bats' };
+const MOVES = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 };
+
+let symbols = [];
+let alone = true; // against the computer, which is player 2
+let thinking;
+
+const blocks = Array.from({ length: 9 }, (_, i) => {
+  const block = document.createElement('button');
+  block.addEventListener('click', () => play(i));
+  // The arrow keys move between blocks.
+  block.addEventListener('keydown', (event) => {
+    const move = MOVES[event.key];
+    if (!move) return;
+    event.preventDefault();
+    const sideways = Math.abs(move) === 1;
+    const to = i + move;
+    if (to < 0 || to > 8 || (sideways && Math.floor(to / 3) !== Math.floor(i / 3))) return;
+    blocks[to].focus();
+  });
+  $('board').append(block);
+  return block;
+});
+
+const computersTurn = () => alone && game.player() === 2 && !game.isOver();
+
+function play(i) {
+  if (computersTurn() || !game.play(i)) return;
+  show();
+  // A short wait, so the computer's move can be seen.
+  if (computersTurn()) thinking = setTimeout(() => { game.play(game.suggest()); show(); }, 500);
+}
+
+function show() {
+  const line = game.check();
+  const names = alone ? ['You', 'Computer'] : ['Player 1', 'Player 2'];
+  blocks.forEach((block, i) => {
+    const symbol = symbols[game.at(i) - 1];
+    block.innerHTML = symbol ? `<svg aria-hidden="true"><use href="#${symbol}"/></svg>` : '';
+    block.className = `block${symbol ? ' taken' : ''}${game.isOver() && !line?.includes(i) ? ' faded' : ''}`;
+    block.setAttribute('aria-label', `Block ${i + 1}: ${SPOKEN[symbol] ?? 'Empty'}`);
+    block.setAttribute('aria-disabled', Boolean(symbol) || game.isOver());
+  });
+  ['p1', 'p2'].forEach((id, i) => {
+    $(id).querySelector('b').textContent = names[i];
+    $(id).querySelector('use').setAttribute('href', `#${symbols[i]}`);
+    $(id).className = !game.isOver() && game.player() === i + 1 ? 'turn' : '';
+  });
+  $('result').textContent = line ? (game.at(line[0]) === 1 && alone ? 'You Win' : `${names[game.at(line[0]) - 1]} Wins`) : game.isOver() ? "It's a Tie" : '';
+}
+
+function restart() {
+  clearTimeout(thinking);
+  game.restart();
+  show();
+}
+
+function open(screen) {
+  $('homepage').hidden = screen !== 'homepage';
+  $('game').hidden = screen !== 'game';
+}
+
+document.querySelectorAll('.choice').forEach((choice, _, all) => choice.addEventListener('click', () => {
+  alone = Boolean(choice.dataset.alone);
+  all.forEach((c) => c.setAttribute('aria-pressed', c === choice));
+}));
+document.querySelectorAll('.card').forEach((card) => card.addEventListener('click', () => {
+  const chosen = card.dataset.symbol;
+  symbols = [chosen, chosen === 'basketball' ? 'baseball' : 'basketball'];
+  restart();
+  open('game');
+  blocks[4].focus({ focusVisible: false });
+}));
+$('restart').addEventListener('click', restart);
+$('new').addEventListener('click', () => {
+  clearTimeout(thinking);
+  open('homepage');
+  document.querySelector('.card').focus({ focusVisible: false });
+});
+</script>
+</body>
+</html>
