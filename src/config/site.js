@@ -192,9 +192,10 @@ export const playApps = [
     title: 'Tic-tac-toe',
     stack: 'Java, Android',
     frame: 'phone',
-    text: 'My 2019 Android game, where O is a basketball and X is a pair of bats. Play the computer, or share the screen with a friend.',
+    text: 'An Android game where O is a basketball and X is a pair of bats. Play the computer, or share the screen with a friend.',
     controls: ['Tap a square', 'Or use the arrow keys and Enter'],
-    credit: "The rules are the Android app's own Java, turned into JavaScript by TeaVM. The screens are redrawn for the web.",
+    credit:
+      "First made with Chinmay Rane in 2018 for an IOSD hackathon. I built this version in 2019 and brought it up to date in 2027. The rules are the Android app's own Java, turned into JavaScript by TeaVM, and the screens are redrawn for the web.",
   },
   { slug: 'who-runs-next', title: 'Who runs next?', soon: 'OS Scheduler, waiting its turn' },
 ];
