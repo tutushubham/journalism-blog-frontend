@@ -13,7 +13,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "node --test \"server/**/*.test.js\" \"src/lib/**/*.test.js\""
+    "test": "node --test \"server/**/*.test.js\" \"src/**/*.test.js\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
@@ -29,6 +29,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-hot-toast": "^2.5.2",
+    "react-native-web": "^0.21.4",
     "react-router": "^7.6.0"
   },
   "devDependencies": {
